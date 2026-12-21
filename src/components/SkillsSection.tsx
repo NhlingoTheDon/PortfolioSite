@@ -1,0 +1,294 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { TECH_STACK_ITEMS } from './TechStackIcons';
+
+const SKILLS_BG_IMAGE = '/assets/aistudio/Neon_Swoosh_Across_the_Dark_d12ae8e5.png';
+
+interface ToolSkill {
+  iconId: string;
+  label: string;
+  percent: number;
+  category: string;
+}
+
+interface BarSkill {
+  label: string;
+  percent: number;
+  tools: string;
+}
+
+const TOOL_SKILLS: ToolSkill[] = [
+  // Languages & Frontend
+  { iconId: 'react', label: 'React', percent: 40, category: 'Frontend' },
+  { iconId: 'typescript', label: 'TypeScript', percent: 45, category: 'Language' },
+  { iconId: 'javascript', label: 'JavaScript', percent: 52, category: 'Language' },
+  { iconId: 'html5', label: 'HTML5', percent: 95, category: 'Frontend' },
+  { iconId: 'css3', label: 'CSS3', percent: 90, category: 'Frontend' },
+  { iconId: 'flutter', label: 'Flutter', percent: 64, category: 'Mobile' },
+  // Backend, Languages & Databases
+  { iconId: 'python', label: 'Python', percent: 60, category: 'Language & Data' },
+  { iconId: 'csharp', label: 'C#', percent: 28, category: 'Backend' },
+  { iconId: 'java', label: 'Java', percent: 52, category: 'Language' },
+  { iconId: 'dotnet', label: '.NET', percent: 56, category: 'Backend' },
+  { iconId: 'postgresql', label: 'PostgreSQL', percent: 65, category: 'Database' },
+  { iconId: 'supabase', label: 'Supabase', percent: 67, category: 'Backend & DB' },
+  // Cloud, DevOps & Data
+  { iconId: 'azure', label: 'Azure', percent: 75, category: 'Cloud' },
+  { iconId: 'docker', label: 'Docker', percent: 50, category: 'DevOps' },
+  { iconId: 'github-actions', label: 'GitHub Actions', percent: 68, category: 'CI/CD' },
+  { iconId: 'git', label: 'Git', percent: 80, category: 'Version Control' },
+  { iconId: 'databricks', label: 'Databricks', percent: 25, category: 'Data' },
+  { iconId: 'selenium', label: 'Selenium', percent: 50, category: 'Testing' },
+];
+
+const SOFT_SKILLS: BarSkill[] = [
+  {
+    label: 'Team Collaboration',
+    percent: 94,
+    tools: 'Working closely with peers, pair programming, and constructive code reviews',
+  },
+  {
+    label: 'Communication',
+    percent: 90,
+    tools: 'Clear technical writing, documentation, and presenting ideas effectively',
+  },
+  {
+    label: 'Problem Solving',
+    percent: 88,
+    tools: 'Breaking down complex challenges into structured, testable solutions',
+  },
+  {
+    label: 'Time & Task Management',
+    percent: 84,
+    tools: 'Agile workflows, sprint planning, and reliable delivery across projects',
+  },
+];
+
+const RING_SIZE = 120;
+const RING_STROKE = 8.5;
+const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2 - 2; // 53.75 -> crisp glow clearance inside viewBox
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+export function SkillsSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [inView, setInView] = useState(false);
+
+  const iconMap = useMemo(() => {
+    const map = new Map<string, (typeof TECH_STACK_ITEMS)[number]>();
+    for (const item of TECH_STACK_ITEMS) {
+      map.set(item.id, item);
+    }
+    return map;
+  }, []);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      setInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section
+      id="skills"
+      ref={sectionRef}
+      aria-labelledby="skills-heading"
+      className="relative z-10 w-full min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-black px-6 sm:px-12 lg:px-16 xl:px-[76px] py-24 sm:py-28 lg:py-32"
+    >
+      {/* Full-bleed neon swoosh dark background */}
+      <img
+        src={SKILLS_BG_IMAGE}
+        alt=""
+        aria-hidden="true"
+        referrerPolicy="no-referrer"
+        draggable={false}
+        className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center select-none z-0"
+      />
+
+      {/* Subtle atmospheric scrim preserving the neon swoosh while keeping text and rings razor-sharp */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-black/28 z-0"
+      />
+      {/* Gentle deep-blue atmospheric bloom sitting underneath the seam strip down into the Skills neon glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-64 sm:h-72 z-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 46% 90% at 90% 5%, rgba(8, 32, 66, 0.42) 0%, rgba(6, 22, 46, 0.18) 54%, rgba(6, 22, 46, 0) 100%)',
+        }}
+      />
+      {/* Seamless top edge ON TOP: exact mirror of Projects' bottom strip so y=0 RGB matches y=100% of Projects identically across the entire width */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-48 sm:h-56 z-0"
+        style={{
+          background:
+            'linear-gradient(to right, #030305 0%, #030305 60%, #050a14 73%, #061832 87%, #082144 100%)',
+          maskImage:
+            'linear-gradient(to bottom, black 0%, rgba(0,0,0,0.92) 14%, rgba(0,0,0,0.58) 44%, rgba(0,0,0,0.2) 74%, transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, black 0%, rgba(0,0,0,0.92) 14%, rgba(0,0,0,0.58) 44%, rgba(0,0,0,0.2) 74%, transparent 100%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/80 to-transparent z-0"
+      />
+
+      <div className="relative z-10 w-full max-w-[1320px] mx-auto flex flex-col gap-16 sm:gap-20">
+        {/* Top block: Tech Tools circular progress rings keeping exact same ring size */}
+        <div className="w-full">
+          <h2
+            id="skills-heading"
+            className="text-[clamp(2rem,3.4vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.02em] text-[#fffdfd]"
+          >
+            Tech Tools
+          </h2>
+          <div aria-hidden="true" className="mt-3 h-[3px] w-14 bg-[#f74b00]" />
+
+          <div className="mt-10 sm:mt-12 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-5 gap-y-7 sm:gap-x-6 sm:gap-y-8">
+            {TOOL_SKILLS.map((tool, index) => {
+              const iconItem = iconMap.get(tool.iconId);
+              const animatedPercent = inView ? tool.percent : 0;
+              const isFull = animatedPercent >= 100;
+              const dashOffset = RING_CIRCUMFERENCE * (1 - animatedPercent / 100);
+              const effectiveStrokeCap = tool.percent >= 100 ? 'butt' : 'round';
+              const capGapAdjust =
+                tool.percent > 85 && tool.percent < 100
+                  ? RING_CIRCUMFERENCE * (1 - Math.max(0, animatedPercent - 1.5) / 100)
+                  : dashOffset;
+
+              return (
+                <div
+                  key={tool.iconId}
+                  className="group flex flex-col items-center text-center"
+                  aria-label={`${tool.label} (${tool.category}): ${tool.percent}% proficiency`}
+                >
+                  <div className="relative w-[76px] h-[76px] sm:w-[88px] sm:h-[88px] xl:w-[96px] xl:h-[96px] flex items-center justify-center">
+                    {/* Circular SVG progress ring */}
+                    <svg
+                      viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
+                      className="absolute inset-0 w-full h-full -rotate-90"
+                      aria-hidden="true"
+                    >
+                      {/* Dark track ring showing remaining capacity */}
+                      <circle
+                        cx={RING_SIZE / 2}
+                        cy={RING_SIZE / 2}
+                        r={RING_RADIUS}
+                        fill="rgba(10, 10, 12, 0.86)"
+                        stroke="rgba(255, 255, 255, 0.14)"
+                        strokeWidth={RING_STROKE}
+                      />
+                      {/* Progress arc in exact hero #f74b00 orange */}
+                      <circle
+                        cx={RING_SIZE / 2}
+                        cy={RING_SIZE / 2}
+                        r={RING_RADIUS}
+                        fill="none"
+                        stroke="#f74b00"
+                        strokeWidth={RING_STROKE}
+                        strokeLinecap={effectiveStrokeCap}
+                        strokeDasharray={isFull ? undefined : RING_CIRCUMFERENCE}
+                        strokeDashoffset={isFull ? 0 : capGapAdjust}
+                        style={{
+                          transitionProperty: 'stroke-dashoffset, filter',
+                          transitionDuration: '950ms',
+                          transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                          transitionDelay: `${Math.min(index * 45, 500)}ms`,
+                          filter: inView
+                            ? 'drop-shadow(0 0 8px rgba(247, 75, 0, 0.55))'
+                            : 'none',
+                        }}
+                      />
+                    </svg>
+
+                    {/* Centered tool icon inside dark circular well */}
+                    <div className="relative z-10 w-[30px] h-[30px] sm:w-[34px] sm:h-[34px] xl:w-[38px] xl:h-[38px] text-[#fffdfd] transition-transform duration-200 group-hover:scale-110 group-hover:text-[#f74b00]">
+                      {iconItem?.render()}
+                    </div>
+                  </div>
+
+                  <span className="mt-3 text-[13.5px] sm:text-[14px] font-medium text-[#fffdfd] leading-tight">
+                    {tool.label}
+                  </span>
+                  <span className="mt-0.5 text-[11.5px] text-white/55 leading-tight">
+                    {tool.category}
+                  </span>
+                  <span className="mt-0.5 text-[12px] font-medium text-[#f74b00] tabular-nums">
+                    {tool.percent}%
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Bottom block: Soft Skills horizontal progress bars underneath Tech Tools */}
+        <div className="w-full max-w-[920px]">
+          <h3 className="text-[clamp(2rem,3.4vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.02em] text-[#fffdfd]">
+            Soft Skills
+          </h3>
+          <div aria-hidden="true" className="mt-3 h-[3px] w-14 bg-[#f74b00]" />
+
+          <div className="mt-10 sm:mt-12 space-y-8 sm:space-y-9">
+            {SOFT_SKILLS.map((skill, index) => (
+              <div key={skill.label}>
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className="text-[16px] sm:text-[18px] font-medium tracking-[-0.01em] text-[#fffdfd]">
+                    {skill.label}
+                  </span>
+                  <span className="text-[15px] sm:text-[17px] font-semibold text-white tabular-nums shrink-0">
+                    {skill.percent}%
+                  </span>
+                </div>
+
+                {/* Thick rounded progress bar matching the reference silhouette */}
+                <div
+                  role="progressbar"
+                  aria-label={skill.label}
+                  aria-valuenow={skill.percent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  className="mt-2.5 h-[18px] sm:h-[22px] w-full rounded-full bg-[#171b22]/90 border border-white/15 overflow-hidden p-[2px]"
+                >
+                  <div
+                    style={{
+                      width: inView ? `${skill.percent}%` : '0%',
+                      transitionDuration: '1000ms',
+                      transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                      transitionDelay: `${index * 95}ms`,
+                    }}
+                    className="h-full rounded-full bg-gradient-to-r from-[#f74b00] via-[#ff621a] to-[#ff7d3a] shadow-[0_0_16px_rgba(247,75,0,0.48)] transition-[width]"
+                  />
+                </div>
+
+                <p className="mt-2 text-[12.5px] sm:text-[13px] text-white/65 font-normal">
+                  {skill.tools}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

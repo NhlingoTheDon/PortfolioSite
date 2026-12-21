@@ -1,0 +1,6 @@
+{
+  "name": "Crafffolio",
+  "description": "Build stunning digital experiences. Modern, user-friendly websites that grow your business.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
