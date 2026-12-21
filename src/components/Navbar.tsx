@@ -10,7 +10,7 @@ interface NavbarProps {
   onResetHome: () => void;
 }
 
-type NavKey = 'home' | 'about' | 'education' | 'projects' | 'skills' | 'contact';
+type NavKey = 'home' | 'about' | 'education' | 'projects' | 'skills' | 'certificates' | 'contact';
 
 const navItems: Array<{ key: NavKey; label: string; sectionId?: string; topic?: string }> = [
   { key: 'home', label: 'Home', sectionId: 'top' },
@@ -18,7 +18,8 @@ const navItems: Array<{ key: NavKey; label: string; sectionId?: string; topic?: 
   { key: 'education', label: 'Education', sectionId: 'education' },
   { key: 'projects', label: 'Projects', sectionId: 'projects' },
   { key: 'skills', label: 'Skills', sectionId: 'skills' },
-  { key: 'contact', label: 'Contact', topic: 'General Inquiry' },
+  { key: 'certificates', label: 'Certificates', sectionId: 'certificates' },
+  { key: 'contact', label: 'Contact', sectionId: 'contact', topic: 'General Inquiry' },
 ];
 
 export function Navbar({ menuOpen, onOpenMenu: _onOpenMenu, onOpenContact, onResetHome }: NavbarProps) {
@@ -33,6 +34,8 @@ export function Navbar({ menuOpen, onOpenMenu: _onOpenMenu, onOpenContact, onRes
 
   useEffect(() => {
     const handleScroll = () => {
+      const contactEl = document.getElementById('contact');
+      const certificatesEl = document.getElementById('certificates');
       const skillsEl = document.getElementById('skills');
       const projectsEl = document.getElementById('projects');
       const educationEl = document.getElementById('education');
@@ -48,7 +51,11 @@ export function Navbar({ menuOpen, onOpenMenu: _onOpenMenu, onOpenContact, onRes
         return prev;
       });
 
-      if (skillsEl && scrollY + offset >= skillsEl.offsetTop) {
+      if (contactEl && scrollY + offset >= contactEl.offsetTop) {
+        setActiveKey('contact');
+      } else if (certificatesEl && scrollY + offset >= certificatesEl.offsetTop) {
+        setActiveKey('certificates');
+      } else if (skillsEl && scrollY + offset >= skillsEl.offsetTop) {
         setActiveKey('skills');
       } else if (projectsEl && scrollY + offset >= projectsEl.offsetTop) {
         setActiveKey('projects');
@@ -125,14 +132,19 @@ export function Navbar({ menuOpen, onOpenMenu: _onOpenMenu, onOpenContact, onRes
     item.label.toLowerCase().includes(query.trim().toLowerCase())
   );
 
-  const renderDropdownPanel = (align: 'left' | 'right') => (
-    <div
-      role="menu"
-      aria-label="Section navigation menu"
-      className={`absolute top-full mt-2.5 ${
-        align === 'left' ? 'left-0 origin-top-left' : 'right-0 origin-top-right'
-      } w-[224px] rounded-[26px] bg-black/78 backdrop-blur-xl border border-white/20 p-2 shadow-[0_18px_48px_rgba(0,0,0,0.55)] animate-slide-up`}
-    >
+  const renderDropdownPanel = (align: 'left' | 'right' | 'bottom-left') => {
+    const panel = (
+      <div
+        role="menu"
+        aria-label="Section navigation menu"
+        className={`${
+          align === 'bottom-left'
+            ? 'origin-bottom-left'
+            : `absolute top-full mt-2.5 ${
+                align === 'left' ? 'left-0 origin-top-left' : 'right-0 origin-top-right'
+              }`
+        } w-[224px] rounded-[26px] bg-black/78 backdrop-blur-xl border border-white/20 p-2 shadow-[0_18px_48px_rgba(0,0,0,0.55)] animate-slide-up`}
+      >
       <div className="flex flex-col gap-1">
         {navItems.map((item) => {
           const isActive = activeKey === item.key;
@@ -176,9 +188,20 @@ export function Navbar({ menuOpen, onOpenMenu: _onOpenMenu, onOpenContact, onRes
             <ArrowUpRight className="w-[14px] h-[14px]" strokeWidth={2.2} />
           </span>
         </button>
+        </div>
       </div>
-    </div>
-  );
+    );
+
+    if (align === 'bottom-left') {
+      return (
+        <div className="absolute bottom-full mb-2.5 left-0">
+          {panel}
+        </div>
+      );
+    }
+
+    return panel;
+  };
 
   return (
     <>
@@ -211,7 +234,7 @@ export function Navbar({ menuOpen, onOpenMenu: _onOpenMenu, onOpenContact, onRes
                   type="button"
                   onClick={() => handleNavClick(item)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`h-[38px] px-5 rounded-full text-[13.5px] tracking-[-0.005em] whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${
+                  className={`h-[38px] lg:px-3.5 xl:px-5 rounded-full text-[13.5px] tracking-[-0.005em] whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${
                     isActive
                       ? 'bg-white text-black font-semibold'
                       : 'bg-transparent text-[#fffdfd]/85 hover:text-white font-medium'
@@ -323,42 +346,46 @@ export function Navbar({ menuOpen, onOpenMenu: _onOpenMenu, onOpenContact, onRes
         )}
       </header>
 
-      {/* Sticky left-hand circular menu trigger + dropdown portaled to body so z-50 floats above every section and divider */}
+      {/* Sticky bottom-left circular menu trigger + upward dropdown portaled to body so z-50 floats above every section and divider */}
       {typeof document !== 'undefined' &&
         createPortal(
           <div
             ref={stickyDropdownRef}
-            className={`fixed top-5 left-5 sm:top-7 sm:left-8 lg:left-10 z-50 transition-all duration-200 ${
-              isScrolled
-                ? 'opacity-100 translate-y-0 pointer-events-auto'
-                : 'opacity-0 -translate-y-2 pointer-events-none'
-            }`}
+            className="fixed bottom-5 left-5 sm:bottom-7 sm:left-8 lg:left-10 z-50"
             aria-hidden={!isScrolled}
           >
-            <button
-              type="button"
-              tabIndex={isScrolled ? 0 : -1}
-              onClick={() => {
-                setSearchOpen(false);
-                setDropdownSource((prev) => (prev === 'sticky' ? null : 'sticky'));
-              }}
-              aria-label={dropdownSource === 'sticky' ? 'Close quick navigation menu' : 'Open quick navigation menu'}
-              aria-expanded={dropdownSource === 'sticky'}
-              aria-haspopup="menu"
-              className={`w-[44px] h-[44px] rounded-full border backdrop-blur-md text-white inline-flex items-center justify-center transition-all duration-150 active:scale-[0.97] cursor-pointer shadow-[0_10px_28px_rgba(0,0,0,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${
-                dropdownSource === 'sticky'
-                  ? 'bg-white/18 border-white/45'
-                  : 'bg-black/55 border-white/20 hover:bg-black/75 hover:border-white/45'
+            <div
+              className={`relative transition-all duration-200 ${
+                isScrolled
+                  ? 'opacity-100 translate-y-0 pointer-events-auto'
+                  : 'opacity-0 translate-y-2 pointer-events-none'
               }`}
             >
-              {dropdownSource === 'sticky' ? (
-                <X className="w-[17px] h-[17px]" strokeWidth={1.75} />
-              ) : (
-                <Menu className="w-[18px] h-[18px]" strokeWidth={1.75} />
-              )}
-            </button>
+              <button
+                type="button"
+                tabIndex={isScrolled ? 0 : -1}
+                onClick={() => {
+                  setSearchOpen(false);
+                  setDropdownSource((prev) => (prev === 'sticky' ? null : 'sticky'));
+                }}
+                aria-label={dropdownSource === 'sticky' ? 'Close quick navigation menu' : 'Open quick navigation menu'}
+                aria-expanded={dropdownSource === 'sticky'}
+                aria-haspopup="menu"
+                className={`w-[44px] h-[44px] rounded-full border backdrop-blur-md text-white inline-flex items-center justify-center transition-all duration-150 active:scale-[0.97] cursor-pointer shadow-[0_10px_28px_rgba(0,0,0,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${
+                  dropdownSource === 'sticky'
+                    ? 'bg-white/18 border-white/45'
+                    : 'bg-black/55 border-white/20 hover:bg-black/75 hover:border-white/45'
+                }`}
+              >
+                {dropdownSource === 'sticky' ? (
+                  <X className="w-[17px] h-[17px]" strokeWidth={1.75} />
+                ) : (
+                  <Menu className="w-[18px] h-[18px]" strokeWidth={1.75} />
+                )}
+              </button>
 
-            {dropdownSource === 'sticky' && renderDropdownPanel('left')}
+              {dropdownSource === 'sticky' && renderDropdownPanel('bottom-left')}
+            </div>
           </div>,
           document.body
         )}

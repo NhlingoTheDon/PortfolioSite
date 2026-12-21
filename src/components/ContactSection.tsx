@@ -1,0 +1,295 @@
+import { FormEvent, useState } from 'react';
+import { ArrowUpRight, Check } from 'lucide-react';
+
+const CONTACT_BG_IMAGE = '/assets/aistudio/Monochrome_Halftone_Light_Gradient_031c854f.png';
+
+interface ContactFormState {
+  firstName: string;
+  lastName: string;
+  email: string;
+  company: string;
+  message: string;
+}
+
+const INITIAL_FORM: ContactFormState = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  company: '',
+  message: '',
+};
+
+export function ContactSection() {
+  const [form, setForm] = useState<ContactFormState>(INITIAL_FORM);
+  const [error, setError] = useState('');
+  const [submitted, setSubmitted] = useState<ContactFormState | null>(null);
+
+  const handleChange =
+    (field: keyof ContactFormState) =>
+    (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setForm((prev) => ({ ...prev, [field]: event.target.value }));
+      if (error) setError('');
+    };
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    const firstName = form.firstName.trim();
+    const email = form.email.trim();
+    const message = form.message.trim();
+
+    if (!firstName) {
+      setError('Please enter your first name.');
+      return;
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (!message) {
+      setError('Please tell us how we can help.');
+      return;
+    }
+
+    setError('');
+    setSubmitted({
+      firstName,
+      lastName: form.lastName.trim(),
+      email,
+      company: form.company.trim(),
+      message,
+    });
+  };
+
+  const handleReset = () => {
+    setForm(INITIAL_FORM);
+    setError('');
+    setSubmitted(null);
+  };
+
+  return (
+    <section
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="relative z-10 w-full overflow-hidden bg-black px-6 sm:px-12 lg:px-16 xl:px-[76px] py-24 sm:py-28 lg:py-36"
+    >
+      {/* Full-bleed monochrome halftone light gradient background */}
+      <img
+        src={CONTACT_BG_IMAGE}
+        alt=""
+        aria-hidden="true"
+        referrerPolicy="no-referrer"
+        draggable={false}
+        className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center select-none z-0"
+      />
+
+      {/* Seamless top transition from the Skills section fade */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black via-black/85 to-transparent z-0"
+      />
+
+      {/* Subtle scrim keeping the halftone texture vivid while preventing harsh glare */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-black/20 z-0"
+      />
+
+      <div className="relative z-10 w-full max-w-[1320px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+        {/* Left column: Hero-matched display heading & subtext */}
+        <div className="lg:col-span-5 lg:pt-20">
+          <h2
+            id="contact-heading"
+            className="text-[clamp(2.875rem,5.125vw,4.5rem)] font-medium leading-[1.13] tracking-[-0.02em] text-[#f74b00]"
+          >
+            Contact Me.
+          </h2>
+          <p className="mt-6 max-w-[440px] text-[18.75px] sm:text-[20px] leading-[1.55] text-[#fffdfd]/85 font-normal">
+            Have questions or need support? Contact our dedicated team today for
+            personalized assistance and expert advice. We&apos;re here to help
+            you succeed.
+          </p>
+        </div>
+
+        {/* Right column: Bordered dark glass contact form card */}
+        <div className="lg:col-span-7 relative">
+          <div className="relative overflow-hidden rounded-xl border border-white/25 bg-black/78 backdrop-blur-md p-6 sm:p-10 shadow-[0_24px_64px_rgba(0,0,0,0.7)]">
+
+            {submitted ? (
+              <div className="relative z-10 py-10 sm:py-14 flex flex-col items-center text-center animate-fade-in">
+                <div className="w-12 h-12 rounded-full bg-[#f74b00] text-white inline-flex items-center justify-center">
+                  <Check className="w-6 h-6" strokeWidth={2.25} />
+                </div>
+                <h3 className="mt-6 text-[28px] sm:text-[32px] font-medium leading-[1.15] tracking-[-0.02em] text-[#fffdfd]">
+                  Message sent.
+                </h3>
+                <p className="mt-3 max-w-[420px] text-[16px] leading-[1.55] text-[#fffdfd]/75">
+                  Thank you, {submitted.firstName}. Your message has been
+                  received and we&apos;ll reply to{' '}
+                  <span className="text-[#fffdfd] font-medium break-all">
+                    {submitted.email}
+                  </span>{' '}
+                  soon.
+                </p>
+
+                <dl className="mt-8 w-full max-w-[420px] border-t border-white/15 pt-5 space-y-2.5 text-[14px] text-left">
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-[#fffdfd]/60">Name</dt>
+                    <dd className="text-[#fffdfd] font-medium text-right">
+                      {submitted.lastName
+                        ? `${submitted.firstName} ${submitted.lastName}`
+                        : submitted.firstName}
+                    </dd>
+                  </div>
+                  {submitted.company && (
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-[#fffdfd]/60">Company</dt>
+                      <dd className="text-[#fffdfd] font-medium text-right">
+                        {submitted.company}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="mt-9 h-[44px] pl-6 pr-1.5 rounded-full bg-[#f74b00] text-white inline-flex items-center gap-3 text-[12.5px] font-semibold uppercase tracking-[0.04em] whitespace-nowrap shrink-0 transition-all duration-150 hover:bg-[#e04400] active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                >
+                  <span>Send another</span>
+                  <span className="w-[32px] h-[32px] rounded-full bg-white text-black inline-flex items-center justify-center shrink-0">
+                    <ArrowUpRight className="w-[15px] h-[15px]" strokeWidth={2.2} />
+                  </span>
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={handleSubmit}
+                className="relative z-10 space-y-6"
+                noValidate
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+                  <div>
+                    <label
+                      htmlFor="contact-first-name"
+                      className="block text-[13.5px] font-medium text-[#fffdfd]/75 mb-2"
+                    >
+                      First name
+                    </label>
+                    <input
+                      id="contact-first-name"
+                      name="firstName"
+                      type="text"
+                      autoComplete="given-name"
+                      value={form.firstName}
+                      onChange={handleChange('firstName')}
+                      placeholder="Jane"
+                      className="w-full h-[48px] px-4 rounded-lg bg-black/55 border border-white/20 text-[15px] text-[#fffdfd] placeholder:text-white/40 transition-colors duration-150 focus:outline-none focus:border-[#f74b00] focus:ring-1 focus:ring-[#f74b00]/45"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="contact-last-name"
+                      className="block text-[13.5px] font-medium text-[#fffdfd]/75 mb-2"
+                    >
+                      Last name
+                    </label>
+                    <input
+                      id="contact-last-name"
+                      name="lastName"
+                      type="text"
+                      autoComplete="family-name"
+                      value={form.lastName}
+                      onChange={handleChange('lastName')}
+                      placeholder="Smith"
+                      className="w-full h-[48px] px-4 rounded-lg bg-black/55 border border-white/20 text-[15px] text-[#fffdfd] placeholder:text-white/40 transition-colors duration-150 focus:outline-none focus:border-[#f74b00] focus:ring-1 focus:ring-[#f74b00]/45"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className="block text-[13.5px] font-medium text-[#fffdfd]/75 mb-2"
+                    >
+                      Email
+                    </label>
+                    <input
+                      id="contact-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      value={form.email}
+                      onChange={handleChange('email')}
+                      placeholder="jane@framer.com"
+                      className="w-full h-[48px] px-4 rounded-lg bg-black/55 border border-white/20 text-[15px] text-[#fffdfd] placeholder:text-white/40 transition-colors duration-150 focus:outline-none focus:border-[#f74b00] focus:ring-1 focus:ring-[#f74b00]/45"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="contact-company"
+                      className="block text-[13.5px] font-medium text-[#fffdfd]/75 mb-2"
+                    >
+                      Company name
+                    </label>
+                    <input
+                      id="contact-company"
+                      name="company"
+                      type="text"
+                      autoComplete="organization"
+                      value={form.company}
+                      onChange={handleChange('company')}
+                      placeholder="Framer"
+                      className="w-full h-[48px] px-4 rounded-lg bg-black/55 border border-white/20 text-[15px] text-[#fffdfd] placeholder:text-white/40 transition-colors duration-150 focus:outline-none focus:border-[#f74b00] focus:ring-1 focus:ring-[#f74b00]/45"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-message"
+                    className="block text-[13.5px] font-medium text-[#fffdfd]/75 mb-2"
+                  >
+                    How can we help?
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows={6}
+                    value={form.message}
+                    onChange={handleChange('message')}
+                    placeholder="Describe your problem"
+                    className="w-full min-h-[168px] px-4 py-3.5 rounded-lg bg-black/55 border border-white/20 text-[15px] leading-[1.55] text-[#fffdfd] placeholder:text-white/40 transition-colors duration-150 focus:outline-none focus:border-[#f74b00] focus:ring-1 focus:ring-[#f74b00]/45 resize-y"
+                  />
+                </div>
+
+                {error && (
+                  <p
+                    className="text-[13.5px] font-medium text-[#ff7d3a] text-center"
+                    role="alert"
+                  >
+                    {error}
+                  </p>
+                )}
+
+                <div className="pt-2 flex justify-center">
+                  <button
+                    type="submit"
+                    className="h-[44px] pl-6 pr-1.5 rounded-full bg-[#f74b00] text-white inline-flex items-center gap-3 text-[12.5px] font-semibold uppercase tracking-[0.04em] whitespace-nowrap shrink-0 transition-all duration-150 hover:bg-[#e04400] active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                  >
+                    <span>Send message</span>
+                    <span className="w-[32px] h-[32px] rounded-full bg-white text-black inline-flex items-center justify-center shrink-0">
+                      <ArrowUpRight className="w-[15px] h-[15px]" strokeWidth={2.2} />
+                    </span>
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

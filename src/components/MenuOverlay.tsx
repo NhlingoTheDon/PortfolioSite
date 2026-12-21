@@ -13,6 +13,8 @@ const navItems = [
   { label: 'About & Education', description: 'Background and academic timeline', sectionId: 'about', topic: 'General Inquiry' },
   { label: 'Projects', description: 'Scroll-driven showcase of selected builds', sectionId: 'projects', topic: 'Development' },
   { label: 'Skills', description: 'Tech tools, progress rings, and core strengths', sectionId: 'skills', topic: 'Development' },
+  { label: 'Certificates', description: 'Azure and web development certifications', sectionId: 'certificates', topic: 'Development' },
+  { label: 'Contact', description: 'Send a message directly', sectionId: 'contact', topic: 'General Inquiry' },
   { label: 'Web Design', description: 'Modern, responsive interfaces', topic: 'Web Design' },
   { label: 'Development', description: 'Fast, production-ready builds', topic: 'Development' },
   { label: 'Revisions & Care', description: 'Unlimited design revisions & 24/7 support', topic: 'Full Package' },

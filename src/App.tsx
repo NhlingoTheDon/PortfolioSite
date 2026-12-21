@@ -4,6 +4,9 @@ import { MenuOverlay } from './components/MenuOverlay';
 import { AboutEducationSection } from './components/AboutEducationSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { SkillsSection } from './components/SkillsSection';
+import { CertificationsSection } from './components/CertificationsSection';
+import { ContactSection } from './components/ContactSection';
+import { FooterSection } from './components/FooterSection';
 import { WaterBlendDivider } from './components/WaterBlendDivider';
 import { FlowGradientDivider } from './components/FlowGradientDivider';
 import { SymbolWaveDivider } from './components/SymbolWaveDivider';
@@ -92,6 +95,12 @@ export default function App() {
       <WaterBlendDivider />
 
       <SkillsSection />
+
+      <CertificationsSection />
+
+      <ContactSection />
+
+      <FooterSection />
 
       <MenuOverlay
         isOpen={menuOpen}
