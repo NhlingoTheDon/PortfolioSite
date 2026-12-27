@@ -11,6 +11,7 @@ import { WaterBlendDivider } from './components/WaterBlendDivider';
 import { FlowGradientDivider } from './components/FlowGradientDivider';
 import { SymbolWaveDivider } from './components/SymbolWaveDivider';
 import { Navbar } from './components/Navbar';
+import { CustomScrollbar } from './components/CustomScrollbar';
 
 const HERO_BG_IMAGE = '/assets/aistudio/ascii-art__3___1__baab7fcd.gif';
 
@@ -113,6 +114,8 @@ export default function App() {
         initialTopic={contactTopic}
         onClose={() => setContactOpen(false)}
       />
+
+      <CustomScrollbar hidden={menuOpen || contactOpen} />
     </div>
   );
 }

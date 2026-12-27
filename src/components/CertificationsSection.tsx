@@ -71,10 +71,27 @@ export function CertificationsSection() {
         className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center select-none z-0"
       />
 
-      {/* Seamless top and bottom fades blending into neighboring black sections */}
+      {/* Seamless top color-matched bridge: exact mirror of Soft Skills bottom edge */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black via-black/75 to-transparent z-0"
+        className="pointer-events-none absolute inset-x-0 top-0 h-44 sm:h-52 z-0"
+        style={{
+          background:
+            'linear-gradient(to right, #061e29 0%, #07202d 28%, #0c1f33 52%, #181a28 74%, #2e2022 89%, #3d2822 100%)',
+          maskImage:
+            'linear-gradient(to bottom, black 0%, rgba(0,0,0,0.92) 16%, rgba(0,0,0,0.6) 44%, rgba(0,0,0,0.22) 74%, transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, black 0%, rgba(0,0,0,0.92) 16%, rgba(0,0,0,0.6) 44%, rgba(0,0,0,0.22) 74%, transparent 100%)',
+        }}
+      />
+      {/* Gentle warm crimson-amber kiss carrying the right-side glow from Soft Skills into Certifications */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-48 z-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 46% 85% at 86% 0%, rgba(225, 76, 18, 0.16) 0%, rgba(160, 46, 14, 0.06) 52%, rgba(0, 0, 0, 0) 100%)',
+        }}
       />
       <div
         aria-hidden="true"

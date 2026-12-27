@@ -94,6 +94,16 @@ export function ContactSection() {
         className="pointer-events-none absolute inset-0 bg-black/20 z-0"
       />
 
+      {/* Seamless bottom gradient dissolving the halftone texture smoothly into the pure black footer */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-44 sm:h-52 z-0"
+        style={{
+          background:
+            'linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.22) 28%, rgba(0, 0, 0, 0.58) 58%, rgba(0, 0, 0, 0.9) 84%, #000000 100%)',
+        }}
+      />
+
       <div className="relative z-10 w-full max-w-[1320px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
         {/* Left column: Hero-matched display heading & subtext */}
         <div className="lg:col-span-5 lg:pt-20">

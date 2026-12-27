@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { TECH_STACK_ITEMS } from './TechStackIcons';
 
 const SKILLS_BG_IMAGE = '/assets/aistudio/Neon_Swoosh_Across_the_Dark_d12ae8e5.png';
+const SOFT_SKILLS_BG_IMAGE = '/assets/aistudio/Neon_Heatmap_Capsule_Flow_dc6369b6.png';
 
 interface ToolSkill {
   iconId: string;
@@ -70,7 +71,9 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 export function SkillsSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const softSkillsRef = useRef<HTMLDivElement | null>(null);
   const [inView, setInView] = useState(false);
+  const [softSkillsInView, setSoftSkillsInView] = useState(false);
 
   const iconMap = useMemo(() => {
     const map = new Map<string, (typeof TECH_STACK_ITEMS)[number]>();
@@ -87,21 +90,40 @@ export function SkillsSection() {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) {
       setInView(true);
+      setSoftSkillsInView(true);
       return;
     }
 
-    const observer = new IntersectionObserver(
+    const toolsObserver = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
           setInView(true);
-          observer.disconnect();
+          toolsObserver.disconnect();
         }
       },
-      { threshold: 0.25 }
+      { threshold: 0.2 }
     );
 
-    observer.observe(section);
-    return () => observer.disconnect();
+    toolsObserver.observe(section);
+
+    let softObserver: IntersectionObserver | null = null;
+    if (softSkillsRef.current) {
+      softObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting) {
+            setSoftSkillsInView(true);
+            softObserver?.disconnect();
+          }
+        },
+        { threshold: 0.2 }
+      );
+      softObserver.observe(softSkillsRef.current);
+    }
+
+    return () => {
+      toolsObserver.disconnect();
+      softObserver?.disconnect();
+    };
   }, []);
 
   return (
@@ -109,53 +131,71 @@ export function SkillsSection() {
       id="skills"
       ref={sectionRef}
       aria-labelledby="skills-heading"
-      className="relative z-10 w-full min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-black px-6 sm:px-12 lg:px-16 xl:px-[76px] py-24 sm:py-28 lg:py-32"
+      className="relative z-10 w-full flex flex-col overflow-hidden bg-black"
     >
-      {/* Full-bleed neon swoosh dark background */}
-      <img
-        src={SKILLS_BG_IMAGE}
-        alt=""
-        aria-hidden="true"
-        referrerPolicy="no-referrer"
-        draggable={false}
-        className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center select-none z-0"
-      />
+      {/* Top band: Tech Tools */}
+      <div className="relative w-full overflow-hidden bg-black px-6 sm:px-12 lg:px-16 xl:px-[76px] pt-24 sm:pt-28 lg:pt-32 pb-20 sm:pb-24 lg:pb-28">
+        {/* Full-bleed neon swoosh dark background */}
+        <img
+          src={SKILLS_BG_IMAGE}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center select-none z-0"
+        />
 
-      {/* Subtle atmospheric scrim preserving the neon swoosh while keeping text and rings razor-sharp */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-black/28 z-0"
-      />
-      {/* Gentle deep-blue atmospheric bloom sitting underneath the seam strip down into the Skills neon glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 sm:h-72 z-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 46% 90% at 90% 5%, rgba(8, 32, 66, 0.42) 0%, rgba(6, 22, 46, 0.18) 54%, rgba(6, 22, 46, 0) 100%)',
-        }}
-      />
-      {/* Seamless top edge ON TOP: exact mirror of Projects' bottom strip so y=0 RGB matches y=100% of Projects identically across the entire width */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-48 sm:h-56 z-0"
-        style={{
-          background:
-            'linear-gradient(to right, #030305 0%, #030305 60%, #050a14 73%, #061832 87%, #082144 100%)',
-          maskImage:
-            'linear-gradient(to bottom, black 0%, rgba(0,0,0,0.92) 14%, rgba(0,0,0,0.58) 44%, rgba(0,0,0,0.2) 74%, transparent 100%)',
-          WebkitMaskImage:
-            'linear-gradient(to bottom, black 0%, rgba(0,0,0,0.92) 14%, rgba(0,0,0,0.58) 44%, rgba(0,0,0,0.2) 74%, transparent 100%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/80 to-transparent z-0"
-      />
+        {/* Subtle atmospheric scrim preserving the neon swoosh while keeping text and rings razor-sharp */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-black/28 z-0"
+        />
+        {/* Gentle deep-blue atmospheric bloom sitting underneath the seam strip down into the Skills neon glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-64 sm:h-72 z-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 46% 90% at 90% 5%, rgba(8, 32, 66, 0.42) 0%, rgba(6, 22, 46, 0.18) 54%, rgba(6, 22, 46, 0) 100%)',
+          }}
+        />
+        {/* Seamless top edge ON TOP: exact mirror of Projects' bottom strip so y=0 RGB matches y=100% of Projects identically across the entire width */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-48 sm:h-56 z-0"
+          style={{
+            background:
+              'linear-gradient(to right, #030305 0%, #030305 60%, #050a14 73%, #061832 87%, #082144 100%)',
+            maskImage:
+              'linear-gradient(to bottom, black 0%, rgba(0,0,0,0.92) 14%, rgba(0,0,0,0.58) 44%, rgba(0,0,0,0.2) 74%, transparent 100%)',
+            WebkitMaskImage:
+              'linear-gradient(to bottom, black 0%, rgba(0,0,0,0.92) 14%, rgba(0,0,0,0.58) 44%, rgba(0,0,0,0.2) 74%, transparent 100%)',
+          }}
+        />
+        {/* Soft warm-indigo atmospheric undertone echoing the swoosh before the color bridge */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-52 sm:h-60 z-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 42% 85% at 44% 100%, rgba(215, 78, 12, 0.16) 0%, rgba(12, 62, 92, 0.14) 55%, rgba(0, 0, 0, 0) 100%)',
+          }}
+        />
+        {/* Seamless color-matched bottom bridge: exact mirror of Soft Skills top edge */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-44 sm:h-52 z-0"
+          style={{
+            background:
+              'linear-gradient(to right, #012b3d 0%, #014056 26%, #073355 50%, #11214d 72%, #0a1433 88%, #070d21 100%)',
+            maskImage:
+              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.22) 26%, rgba(0,0,0,0.6) 56%, rgba(0,0,0,0.92) 84%, black 100%)',
+            WebkitMaskImage:
+              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.22) 26%, rgba(0,0,0,0.6) 56%, rgba(0,0,0,0.92) 84%, black 100%)',
+          }}
+        />
 
-      <div className="relative z-10 w-full max-w-[1320px] mx-auto flex flex-col gap-16 sm:gap-20">
-        {/* Top block: Tech Tools circular progress rings keeping exact same ring size */}
-        <div className="w-full">
+        <div className="relative z-10 w-full max-w-[1320px] mx-auto">
           <h2
             id="skills-heading"
             className="text-[clamp(2rem,3.4vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.02em] text-[#fffdfd]"
@@ -241,47 +281,127 @@ export function SkillsSection() {
             })}
           </div>
         </div>
+      </div>
 
-        {/* Bottom block: Soft Skills horizontal progress bars underneath Tech Tools */}
-        <div className="w-full max-w-[920px]">
-          <h3 className="text-[clamp(2rem,3.4vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.02em] text-[#fffdfd]">
-            Soft Skills
-          </h3>
-          <div aria-hidden="true" className="mt-3 h-[3px] w-14 bg-[#f74b00]" />
+      {/* Bottom band: Soft Skills with full-bleed Neon Heatmap Capsule Flow background */}
+      <div
+        ref={softSkillsRef}
+        className="relative w-full overflow-hidden bg-black px-6 sm:px-12 lg:px-16 xl:px-[76px] pt-28 sm:pt-36 lg:pt-40 pb-28 sm:pb-36 lg:pb-40"
+      >
+        {/* Full-bleed neon heatmap capsule background */}
+        <img
+          src={SOFT_SKILLS_BG_IMAGE}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center select-none z-0 opacity-100"
+        />
 
-          <div className="mt-10 sm:mt-12 space-y-8 sm:space-y-9">
+        {/* Light balanced veil & soft edge vignette letting the vivid heatmap shine evenly across the band */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-black/18 z-0"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 90% 80% at 50% 50%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.18) 72%, rgba(0, 0, 0, 0.44) 100%)',
+          }}
+        />
+
+        {/* Seamless top color-matched bridge: exact mirror of Tech Tools bottom edge */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-44 sm:h-52 z-0"
+          style={{
+            background:
+              'linear-gradient(to right, #012b3d 0%, #014056 26%, #073355 50%, #11214d 72%, #0a1433 88%, #070d21 100%)',
+            maskImage:
+              'linear-gradient(to bottom, black 0%, rgba(0,0,0,0.92) 16%, rgba(0,0,0,0.6) 44%, rgba(0,0,0,0.22) 74%, transparent 100%)',
+            WebkitMaskImage:
+              'linear-gradient(to bottom, black 0%, rgba(0,0,0,0.92) 16%, rgba(0,0,0,0.6) 44%, rgba(0,0,0,0.22) 74%, transparent 100%)',
+          }}
+        />
+        {/* Subtle warm-amber bleed echoing Tech Tools' lower swoosh into the capsules */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-44 z-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 42% 85% at 44% 0%, rgba(215, 78, 12, 0.14) 0%, rgba(12, 62, 92, 0.1) 55%, rgba(0, 0, 0, 0) 100%)',
+          }}
+        />
+
+        {/* Seamless bottom color-matched bridge: exact mirror of Certifications top edge */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-44 sm:h-52 z-0"
+          style={{
+            background:
+              'linear-gradient(to right, #061e29 0%, #07202d 28%, #0c1f33 52%, #181a28 74%, #2e2022 89%, #3d2822 100%)',
+            maskImage:
+              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.22) 26%, rgba(0,0,0,0.6) 56%, rgba(0,0,0,0.92) 84%, black 100%)',
+            WebkitMaskImage:
+              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.22) 26%, rgba(0,0,0,0.6) 56%, rgba(0,0,0,0.92) 84%, black 100%)',
+          }}
+        />
+        {/* Subtle warm crimson-amber glow linking the orange heatmap tail into Certifications */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 z-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 46% 85% at 86% 100%, rgba(225, 76, 18, 0.18) 0%, rgba(160, 46, 14, 0.06) 52%, rgba(0, 0, 0, 0) 100%)',
+          }}
+        />
+
+        <div className="relative z-10 w-full max-w-[1320px] mx-auto">
+          <div className="mb-12 sm:mb-16">
+            <h3 className="text-[clamp(2rem,3.4vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.02em] text-[#fffdfd] drop-shadow-[0_2px_16px_rgba(0,0,0,0.85)]">
+              Soft Skills
+            </h3>
+            <div aria-hidden="true" className="mt-3.5 h-[3px] w-14 bg-[#f74b00] shadow-[0_0_12px_rgba(247,75,0,0.6)]" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 lg:gap-9">
             {SOFT_SKILLS.map((skill, index) => (
-              <div key={skill.label}>
+              <div
+                key={skill.label}
+                className="rounded-[16px] bg-[#070a0f]/78 backdrop-blur-xl border border-white/18 p-7 sm:p-9 lg:p-10 shadow-[0_18px_48px_rgba(0,0,0,0.5)] transition-colors duration-250 hover:border-white/30 hover:bg-[#070a0f]/86"
+              >
                 <div className="flex items-baseline justify-between gap-4">
-                  <span className="text-[16px] sm:text-[18px] font-medium tracking-[-0.01em] text-[#fffdfd]">
+                  <span className="text-[19px] sm:text-[21px] font-semibold tracking-[-0.015em] text-[#fffdfd]">
                     {skill.label}
                   </span>
-                  <span className="text-[15px] sm:text-[17px] font-semibold text-white tabular-nums shrink-0">
+                  <span className="text-[18px] sm:text-[20px] font-semibold text-[#ff935c] tabular-nums shrink-0">
                     {skill.percent}%
                   </span>
                 </div>
 
-                {/* Thick rounded progress bar matching the reference silhouette */}
+                {/* Sleek, well-proportioned progress bar resting cleanly inside the frosted card */}
                 <div
                   role="progressbar"
                   aria-label={skill.label}
                   aria-valuenow={skill.percent}
                   aria-valuemin={0}
                   aria-valuemax={100}
-                  className="mt-2.5 h-[18px] sm:h-[22px] w-full rounded-full bg-[#171b22]/90 border border-white/15 overflow-hidden p-[2px]"
+                  className="mt-5 h-[10px] sm:h-[12px] w-full rounded-full bg-white/12 overflow-hidden"
                 >
                   <div
                     style={{
-                      width: inView ? `${skill.percent}%` : '0%',
+                      width: softSkillsInView ? `${skill.percent}%` : '0%',
                       transitionDuration: '1000ms',
                       transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
                       transitionDelay: `${index * 95}ms`,
                     }}
-                    className="h-full rounded-full bg-gradient-to-r from-[#f74b00] via-[#ff621a] to-[#ff7d3a] shadow-[0_0_16px_rgba(247,75,0,0.48)] transition-[width]"
+                    className="h-full rounded-full bg-gradient-to-r from-[#f74b00] via-[#ff6e24] to-[#ffa066] shadow-[0_0_14px_rgba(247,75,0,0.55)] transition-[width]"
                   />
                 </div>
 
-                <p className="mt-2 text-[12.5px] sm:text-[13px] text-white/65 font-normal">
+                <p className="mt-4 text-[14.5px] sm:text-[15px] leading-[1.6] text-[#f3f6fa]/88 font-normal">
                   {skill.tools}
                 </p>
               </div>
