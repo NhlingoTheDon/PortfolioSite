@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TECH_STACK_ITEMS } from './TechStackIcons';
+import { CardBody, CardContainer, CardItem } from './ThreeDCard';
 
 const SKILLS_BG_IMAGE = '/assets/aistudio/Neon_Swoosh_Across_the_Dark_d12ae8e5.png';
 const SOFT_SKILLS_BG_IMAGE = '/assets/aistudio/Neon_Heatmap_Capsule_Flow_dc6369b6.png';
@@ -368,43 +369,47 @@ export function SkillsSection() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 lg:gap-9">
             {SOFT_SKILLS.map((skill, index) => (
-              <div
-                key={skill.label}
-                className="rounded-[16px] bg-[#070a0f]/78 backdrop-blur-xl border border-white/18 p-7 sm:p-9 lg:p-10 shadow-[0_18px_48px_rgba(0,0,0,0.5)] transition-colors duration-250 hover:border-white/30 hover:bg-[#070a0f]/86"
-              >
-                <div className="flex items-baseline justify-between gap-4">
-                  <span className="text-[19px] sm:text-[21px] font-semibold tracking-[-0.015em] text-[#fffdfd]">
-                    {skill.label}
-                  </span>
-                  <span className="text-[18px] sm:text-[20px] font-semibold text-[#ff935c] tabular-nums shrink-0">
-                    {skill.percent}%
-                  </span>
-                </div>
+              <CardContainer key={skill.label}>
+                <CardBody className="rounded-[16px] bg-[#070a0f]/78 backdrop-blur-xl border border-white/18 p-7 sm:p-9 lg:p-10 shadow-[0_18px_48px_rgba(0,0,0,0.5)] transition-[border-color,background-color,box-shadow] duration-250 hover:border-[#f74b00]/45 hover:bg-[#070a0f]/86 hover:shadow-[0_24px_60px_rgba(0,0,0,0.62),0_0_28px_rgba(247,75,0,0.16)]">
+                  <CardItem translateZ={48} className="flex items-baseline justify-between gap-4">
+                    <span className="text-[19px] sm:text-[21px] font-semibold tracking-[-0.015em] text-[#fffdfd]">
+                      {skill.label}
+                    </span>
+                    <span className="text-[18px] sm:text-[20px] font-semibold text-[#ff935c] tabular-nums shrink-0">
+                      {skill.percent}%
+                    </span>
+                  </CardItem>
 
-                {/* Sleek, well-proportioned progress bar resting cleanly inside the frosted card */}
-                <div
-                  role="progressbar"
-                  aria-label={skill.label}
-                  aria-valuenow={skill.percent}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  className="mt-5 h-[10px] sm:h-[12px] w-full rounded-full bg-white/12 overflow-hidden"
-                >
-                  <div
-                    style={{
-                      width: softSkillsInView ? `${skill.percent}%` : '0%',
-                      transitionDuration: '1000ms',
-                      transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                      transitionDelay: `${index * 95}ms`,
-                    }}
-                    className="h-full rounded-full bg-gradient-to-r from-[#f74b00] via-[#ff6e24] to-[#ffa066] shadow-[0_0_14px_rgba(247,75,0,0.55)] transition-[width]"
-                  />
-                </div>
+                  {/* Sleek, well-proportioned progress bar floating cleanly inside the 3D card */}
+                  <CardItem
+                    translateZ={32}
+                    role="progressbar"
+                    aria-label={skill.label}
+                    aria-valuenow={skill.percent}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    className="mt-5 h-[10px] sm:h-[12px] w-full rounded-full bg-white/12 overflow-hidden"
+                  >
+                    <div
+                      style={{
+                        width: softSkillsInView ? `${skill.percent}%` : '0%',
+                        transitionDuration: '1000ms',
+                        transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                        transitionDelay: `${index * 95}ms`,
+                      }}
+                      className="h-full rounded-full bg-gradient-to-r from-[#f74b00] via-[#ff6e24] to-[#ffa066] shadow-[0_0_14px_rgba(247,75,0,0.55)] transition-[width]"
+                    />
+                  </CardItem>
 
-                <p className="mt-4 text-[14.5px] sm:text-[15px] leading-[1.6] text-[#f3f6fa]/88 font-normal">
-                  {skill.tools}
-                </p>
-              </div>
+                  <CardItem
+                    as="p"
+                    translateZ={22}
+                    className="mt-4 text-[14.5px] sm:text-[15px] leading-[1.6] text-[#f3f6fa]/88 font-normal"
+                  >
+                    {skill.tools}
+                  </CardItem>
+                </CardBody>
+              </CardContainer>
             ))}
           </div>
         </div>

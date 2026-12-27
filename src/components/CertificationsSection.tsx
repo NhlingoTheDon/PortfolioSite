@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Braces, Cloud, Code2, Database, FileCode2 } from 'lucide-react';
+import { CardBody, CardContainer, CardItem } from './ThreeDCard';
 
 const CERTIFICATIONS_BG_IMAGE = '/assets/aistudio/Cinematic_Amber_and_Crimson_Light_Streaks_adce61ec.png';
 
@@ -111,26 +112,40 @@ export function CertificationsSection() {
 
         <div className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {CERTIFICATIONS.map((cert) => (
-            <article
-              key={`${cert.code}-${cert.title}`}
-              className="group relative rounded-[14px] bg-black/72 backdrop-blur-md border border-white/22 p-7 sm:p-8 lg:p-9 flex flex-col transform-gpu will-change-transform transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-2.5 hover:scale-[1.035] hover:border-[#f74b00]/80 hover:bg-black/84 hover:shadow-[0_22px_50px_rgba(0,0,0,0.82),0_0_28px_rgba(247,75,0,0.2)] hover:z-10 motion-reduce:transform-none motion-reduce:transition-none"
-            >
-              <div className="text-[#fffdfd] transition-colors duration-200 group-hover:text-[#f74b00]">
-                {cert.icon}
-              </div>
+            <CardContainer key={`${cert.code}-${cert.title}`} containerClassName="h-full">
+              <CardBody className="group relative rounded-[14px] bg-black/72 backdrop-blur-md border border-white/22 p-7 sm:p-8 lg:p-9 flex flex-col transition-[border-color,background-color,box-shadow] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[#f74b00]/80 hover:bg-black/84 hover:shadow-[0_22px_50px_rgba(0,0,0,0.82),0_0_28px_rgba(247,75,0,0.2)]">
+                <CardItem
+                  translateZ={52}
+                  className="text-[#fffdfd] transition-colors duration-200 group-hover:text-[#f74b00]"
+                >
+                  {cert.icon}
+                </CardItem>
 
-              <h3 className="mt-6 text-[20px] sm:text-[22px] font-semibold leading-[1.25] tracking-[-0.015em] text-[#fffdfd]">
-                {cert.code === 'ITS' ? `ITS ${cert.title}` : `${cert.code}: ${cert.title}`}
-              </h3>
+                <CardItem
+                  as="h3"
+                  translateZ={40}
+                  className="mt-6 text-[20px] sm:text-[22px] font-semibold leading-[1.25] tracking-[-0.015em] text-[#fffdfd]"
+                >
+                  {cert.code === 'ITS' ? `ITS ${cert.title}` : `${cert.code}: ${cert.title}`}
+                </CardItem>
 
-              <p className="mt-2 text-[13px] font-medium text-[#f74b00]/90">
-                {cert.issuer}
-              </p>
+                <CardItem
+                  as="p"
+                  translateZ={30}
+                  className="mt-2 text-[13px] font-medium text-[#f74b00]/90"
+                >
+                  {cert.issuer}
+                </CardItem>
 
-              <p className="mt-3.5 text-[14.5px] sm:text-[15px] leading-[1.6] text-[#fffdfd]/75 font-normal">
-                {cert.description}
-              </p>
-            </article>
+                <CardItem
+                  as="p"
+                  translateZ={20}
+                  className="mt-3.5 text-[14.5px] sm:text-[15px] leading-[1.6] text-[#fffdfd]/75 font-normal"
+                >
+                  {cert.description}
+                </CardItem>
+              </CardBody>
+            </CardContainer>
           ))}
         </div>
       </div>

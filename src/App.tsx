@@ -12,6 +12,9 @@ import { FlowGradientDivider } from './components/FlowGradientDivider';
 import { SymbolWaveDivider } from './components/SymbolWaveDivider';
 import { Navbar } from './components/Navbar';
 import { CustomScrollbar } from './components/CustomScrollbar';
+import { OrigamiFold } from './components/OrigamiFold';
+import { RoleRoller } from './components/RoleRoller';
+import { CustomCursor } from './components/CustomCursor';
 
 const HERO_BG_IMAGE = '/assets/aistudio/ascii-art__3___1__baab7fcd.gif';
 
@@ -63,16 +66,17 @@ export default function App() {
           className="relative z-10 w-full flex-1 flex flex-col justify-center px-6 sm:px-12 lg:px-16 xl:px-[76px] pt-16 sm:pt-20 lg:pt-[15vh] pb-12 sm:pb-14 lg:pb-[4vh]"
         >
           <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
-            <div className="max-w-[520px]">
-              <p className="text-[18.75px] sm:text-[20px] leading-[1.55] text-[#fffdfd] font-normal">
-                A software engineering student with a
-                <br />
-                lot to offer
-              </p>
+            <div className="max-w-[600px]">
+              <RoleRoller />
             </div>
 
             <h1 className="text-[clamp(2.875rem,5.125vw,4.5rem)] font-medium leading-[1.13] tracking-[-0.02em] text-[#f74b00] lg:text-right">
-              Nhlanhla Shabangu
+              <OrigamiFold
+                text="Nhlanhla Shabangu"
+                inkColor="#f74b00"
+                accentColor="#ff9d42"
+                secondaryColor="#ffa94d"
+              />
             </h1>
           </div>
         </main>
@@ -115,6 +119,7 @@ export default function App() {
       />
 
       <CustomScrollbar hidden={menuOpen || contactOpen} />
+      <CustomCursor />
     </div>
   );
 }
