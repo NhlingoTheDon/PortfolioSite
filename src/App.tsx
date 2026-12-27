@@ -51,7 +51,6 @@ export default function App() {
         <Navbar
           menuOpen={menuOpen}
           onOpenMenu={() => setMenuOpen(true)}
-          onOpenContact={openContact}
           onResetHome={() => {
             setMenuOpen(false);
             setContactOpen(false);

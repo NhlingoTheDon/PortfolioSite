@@ -111,12 +111,12 @@ export function ContactSection() {
             id="contact-heading"
             className="text-[clamp(2.875rem,5.125vw,4.5rem)] font-medium leading-[1.13] tracking-[-0.02em] text-[#f74b00]"
           >
-            Contact Me.
+            Get in Touch.
           </h2>
           <p className="mt-6 max-w-[440px] text-[18.75px] sm:text-[20px] leading-[1.55] text-[#fffdfd]/85 font-normal">
-            Have questions or need support? Contact our dedicated team today for
-            personalized assistance and expert advice. We&apos;re here to help
-            you succeed.
+            I&apos;m open to junior software engineering roles, internships and
+            collaborations. Tell me about the role or project, and I&apos;ll get
+            back to you as soon as I can
           </p>
         </div>
 
@@ -192,7 +192,7 @@ export function ContactSection() {
                       autoComplete="given-name"
                       value={form.firstName}
                       onChange={handleChange('firstName')}
-                      placeholder="Jane"
+                      placeholder="Sfiso"
                       className="w-full h-[48px] px-4 rounded-lg bg-black/55 border border-white/20 text-[15px] text-[#fffdfd] placeholder:text-white/40 transition-colors duration-150 focus:outline-none focus:border-[#f74b00] focus:ring-1 focus:ring-[#f74b00]/45"
                     />
                   </div>
@@ -211,7 +211,7 @@ export function ContactSection() {
                       autoComplete="family-name"
                       value={form.lastName}
                       onChange={handleChange('lastName')}
-                      placeholder="Smith"
+                      placeholder="Ncwane"
                       className="w-full h-[48px] px-4 rounded-lg bg-black/55 border border-white/20 text-[15px] text-[#fffdfd] placeholder:text-white/40 transition-colors duration-150 focus:outline-none focus:border-[#f74b00] focus:ring-1 focus:ring-[#f74b00]/45"
                     />
                   </div>
@@ -232,7 +232,7 @@ export function ContactSection() {
                       autoComplete="email"
                       value={form.email}
                       onChange={handleChange('email')}
-                      placeholder="jane@framer.com"
+                      placeholder="Sfiso.Ncwane@gmail.com"
                       className="w-full h-[48px] px-4 rounded-lg bg-black/55 border border-white/20 text-[15px] text-[#fffdfd] placeholder:text-white/40 transition-colors duration-150 focus:outline-none focus:border-[#f74b00] focus:ring-1 focus:ring-[#f74b00]/45"
                     />
                   </div>
@@ -251,7 +251,7 @@ export function ContactSection() {
                       autoComplete="organization"
                       value={form.company}
                       onChange={handleChange('company')}
-                      placeholder="Framer"
+                      placeholder="e.g., Google, Amazon"
                       className="w-full h-[48px] px-4 rounded-lg bg-black/55 border border-white/20 text-[15px] text-[#fffdfd] placeholder:text-white/40 transition-colors duration-150 focus:outline-none focus:border-[#f74b00] focus:ring-1 focus:ring-[#f74b00]/45"
                     />
                   </div>
@@ -262,7 +262,7 @@ export function ContactSection() {
                     htmlFor="contact-message"
                     className="block text-[13.5px] font-medium text-[#fffdfd]/75 mb-2"
                   >
-                    How can we help?
+                    What&apos;s on your mind?
                   </label>
                   <textarea
                     id="contact-message"
@@ -270,7 +270,7 @@ export function ContactSection() {
                     rows={6}
                     value={form.message}
                     onChange={handleChange('message')}
-                    placeholder="Describe your problem"
+                    placeholder="Tell me about the role or project..."
                     className="w-full min-h-[168px] px-4 py-3.5 rounded-lg bg-black/55 border border-white/20 text-[15px] leading-[1.55] text-[#fffdfd] placeholder:text-white/40 transition-colors duration-150 focus:outline-none focus:border-[#f74b00] focus:ring-1 focus:ring-[#f74b00]/45 resize-y"
                   />
                 </div>

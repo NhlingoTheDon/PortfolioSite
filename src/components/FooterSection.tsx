@@ -1,4 +1,4 @@
-import { Mail, MapPin, Phone } from 'lucide-react';
+import { Mail, MapPin } from 'lucide-react';
 
 interface FooterLink {
   label: string;
@@ -7,42 +7,21 @@ interface FooterLink {
 
 const FOOTER_LINKS: FooterLink[] = [
   { label: 'Home', sectionId: 'top' },
+  { label: 'About', sectionId: 'about' },
+  { label: 'Education', sectionId: 'education' },
   { label: 'Projects', sectionId: 'projects' },
-  { label: 'Solutions', sectionId: 'skills' },
-  { label: 'Contact us', sectionId: 'contact' },
+  { label: 'Skills', sectionId: 'skills' },
+  { label: 'Certifications', sectionId: 'certificates' },
+  { label: 'Contact', sectionId: 'contact' },
 ];
 
 const SOCIAL_LINKS = [
   {
-    name: 'WhatsApp',
-    href: 'https://wa.me/27123456789',
+    name: 'GitHub',
+    href: 'https://github.com/NhlingoTheDon',
     icon: (
-      <svg viewBox="0 0 24 24" className="w-[21px] h-[21px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-        <path d="M9.5 9.2c.2-.4.5-.5.8-.5h.4c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.4.4c-.1.1-.2.3-.1.5.4.8 1.2 1.6 2 2 .2.1.4 0 .5-.1l.4-.4c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.4c0 .3-.1.6-.5.8-.5.3-1.2.4-2 .2a8.1 8.1 0 0 1-4.8-4.8c-.2-.8-.1-1.5.2-2z" />
-      </svg>
-    ),
-  },
-  {
-    name: 'Instagram',
-    href: 'https://instagram.com',
-    icon: (
-      <svg viewBox="0 0 24 24" className="w-[20px] h-[20px]" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="3" y="3" width="18" height="18" rx="5" />
-        <circle cx="12" cy="12" r="4" />
-        <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none" />
-      </svg>
-    ),
-  },
-  {
-    name: 'Dribbble',
-    href: 'https://dribbble.com',
-    icon: (
-      <svg viewBox="0 0 24 24" className="w-[20px] h-[20px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M8.56 3.75c4.37 6.03 6.02 9.42 8.03 17.72" />
-        <path d="M19.13 5.09C15.22 9.14 10 10.44 3.25 10.94" />
-        <path d="M21.05 12.84c-6.62-1.41-12.14 1-15.88 6.08" />
+      <svg viewBox="0 0 24 24" className="w-[20px] h-[20px]" fill="currentColor" aria-hidden="true">
+        <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z" />
       </svg>
     ),
   },
@@ -113,24 +92,16 @@ export function FooterSection() {
 
             <address className="not-italic flex flex-col items-start sm:items-end gap-3 text-[15px] sm:text-[16px] leading-[1.4] text-[#fffdfd]/85 font-normal">
               <a
-                href="mailto:mail.me@domain.com"
+                href="mailto:nhlanhla.blessing.shabangu@gmail.com"
                 className="inline-flex items-center gap-2.5 transition-colors duration-150 hover:text-[#f74b00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm"
               >
                 <Mail className="w-[17px] h-[17px] text-[#fffdfd]/75 shrink-0" strokeWidth={1.65} aria-hidden="true" />
-                <span>mail.me@domain.com</span>
+                <span>nhlanhla.blessing.shabangu@gmail.com</span>
               </a>
 
-              <a
-                href="tel:+27123456789"
-                className="inline-flex items-center gap-2.5 tabular-nums transition-colors duration-150 hover:text-[#f74b00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm"
-              >
-                <Phone className="w-[16px] h-[16px] text-[#fffdfd]/75 shrink-0" strokeWidth={1.65} aria-hidden="true" />
-                <span>+27 12 345 6789</span>
-              </a>
-
-              <span className="inline-flex items-center gap-2.5 tabular-nums">
+              <span className="inline-flex items-center gap-2.5">
                 <MapPin className="w-[17px] h-[17px] text-[#fffdfd]/75 shrink-0" strokeWidth={1.65} aria-hidden="true" />
-                <span>T.C.N 12, 5132</span>
+                <span>Gauteng, South Africa</span>
               </span>
             </address>
           </div>

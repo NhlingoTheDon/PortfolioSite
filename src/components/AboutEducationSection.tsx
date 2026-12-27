@@ -5,16 +5,16 @@ const ABOUT_BG_IMAGE = '/assets/aistudio/neon-profile-in-purple-light-ascii_1224
 
 const educationItems = [
   {
-    title: 'High School Diploma',
-    period: '(2018 - 2022)',
+    title: 'Matric',
+    period: '2018',
   },
   {
-    title: 'Software Engineering Foundations',
-    period: '(2023 - 2024)',
+    title: 'Programming Foundation',
+    period: '2024 - 2025',
   },
   {
-    title: 'B.Sc. Software Engineering',
-    period: '(2024 - Present)',
+    title: 'OC: Software Engineering',
+    period: '2025 - 2026',
   },
 ];
 
@@ -79,10 +79,10 @@ export function AboutEducationSection() {
           </h2>
 
           <p className="mt-7 sm:mt-8 max-w-[540px] rounded-2xl bg-[#1f1f22]/82 backdrop-blur-md border border-white/15 px-6 py-5 shadow-[0_8px_32px_rgba(0,0,0,0.28)] text-[15px] sm:text-[16px] leading-[1.6] text-white/95 font-medium">
-            I&apos;m a dedicated software engineering student focused on building
-            fast, reliable, and thoughtfully crafted web applications. I enjoy
-            turning complex problems into clean, intuitive user experiences using
-            modern full-stack technologies.
+            I&apos;m a junior software engineer who learns by building. From a
+            tender anomaly detector for South African procurement to full-stack
+            web apps, I use C#, .NET, Azure and Docker to turn complex problems
+            into software people can actually use.
           </p>
         </div>
       </div>

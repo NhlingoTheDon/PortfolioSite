@@ -6,7 +6,6 @@ import { CrafffolioLogo } from './CrafffolioLogo';
 interface NavbarProps {
   menuOpen: boolean;
   onOpenMenu: () => void;
-  onOpenContact: (topic?: string) => void;
   onResetHome: () => void;
 }
 
@@ -22,7 +21,7 @@ const navItems: Array<{ key: NavKey; label: string; sectionId?: string; topic?: 
   { key: 'contact', label: 'Contact', sectionId: 'contact', topic: 'General Inquiry' },
 ];
 
-export function Navbar({ menuOpen, onOpenMenu: _onOpenMenu, onOpenContact, onResetHome }: NavbarProps) {
+export function Navbar({ menuOpen, onOpenMenu: _onOpenMenu, onResetHome }: NavbarProps) {
   const [activeKey, setActiveKey] = useState<NavKey>('home');
   const [searchOpen, setSearchOpen] = useState(false);
   const [dropdownSource, setDropdownSource] = useState<'header' | 'sticky' | null>(null);
@@ -121,11 +120,8 @@ export function Navbar({ menuOpen, onOpenMenu: _onOpenMenu, onOpenContact, onRes
       const target = document.getElementById(item.sectionId);
       if (target) {
         target.scrollIntoView({ behavior: 'smooth' });
-        return;
       }
     }
-
-    onOpenContact(item.topic);
   };
 
   const filteredItems = navItems.filter((item) =>
@@ -172,23 +168,6 @@ export function Navbar({ menuOpen, onOpenMenu: _onOpenMenu, onOpenContact, onRes
           );
         })}
       </div>
-
-      <div className="mt-2 pt-2 border-t border-white/12">
-        <button
-          type="button"
-          role="menuitem"
-          onClick={() => {
-            setDropdownSource(null);
-            onOpenContact('General Inquiry');
-          }}
-          className="w-full h-[40px] pl-4 pr-1.5 rounded-full bg-[#f74b00] text-white inline-flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.04em] whitespace-nowrap transition-all duration-150 hover:bg-[#e04400] active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-        >
-          <span>Let&apos;s Talk</span>
-          <span className="w-[28px] h-[28px] rounded-full bg-white text-black inline-flex items-center justify-center shrink-0">
-            <ArrowUpRight className="w-[14px] h-[14px]" strokeWidth={2.2} />
-          </span>
-        </button>
-        </div>
       </div>
     );
 
@@ -290,17 +269,6 @@ export function Navbar({ menuOpen, onOpenMenu: _onOpenMenu, onOpenContact, onRes
 
               {dropdownSource === 'header' && renderDropdownPanel('right')}
             </div>
-
-            <button
-              type="button"
-              onClick={() => onOpenContact('General Inquiry')}
-              className="h-[44px] pl-5 pr-1.5 rounded-full bg-[#f74b00] text-white inline-flex items-center gap-3 text-[12.5px] font-semibold uppercase tracking-[0.04em] whitespace-nowrap shrink-0 transition-all duration-150 hover:bg-[#e04400] active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-            >
-              <span>Let&apos;s Talk</span>
-              <span className="w-[32px] h-[32px] rounded-full bg-white text-black inline-flex items-center justify-center shrink-0">
-                <ArrowUpRight className="w-[15px] h-[15px]" strokeWidth={2.2} />
-              </span>
-            </button>
           </div>
         </div>
 
