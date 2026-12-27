@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useRef, useState } from 'react';
 import { ArrowUpRight, Check } from 'lucide-react';
 
 const CONTACT_BG_IMAGE = '/assets/aistudio/Monochrome_Halftone_Light_Gradient_031c854f.png';
@@ -23,6 +23,46 @@ export function ContactSection() {
   const [form, setForm] = useState<ContactFormState>(INITIAL_FORM);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState<ContactFormState | null>(null);
+  const [isCardHovered, setIsCardHovered] = useState(false);
+
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const ringRef = useRef<HTMLDivElement | null>(null);
+  const glowRef = useRef<HTMLDivElement | null>(null);
+
+  const handleCardPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const card = cardRef.current;
+    if (!card) return;
+
+    const rect = card.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const cx = rect.width / 2;
+    const cy = rect.height / 2;
+    const dx = x - cx;
+    const dy = y - cy;
+    const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+
+    if (ringRef.current) {
+      ringRef.current.style.background = `conic-gradient(from ${angleDeg.toFixed(1)}deg at 50% 50%, rgba(255,255,255,0.95) 0deg, rgba(130,220,255,0.85) 18deg, rgba(64,72,96,0.35) 55deg, rgba(255,255,255,0.88) 128deg, rgba(255,198,92,0.82) 150deg, rgba(215,96,255,0.45) 172deg, rgba(38,40,48,0.28) 215deg, rgba(145,212,255,0.75) 295deg, rgba(255,255,255,0.95) 360deg)`;
+    }
+
+    if (glowRef.current) {
+      glowRef.current.style.background = `radial-gradient(280px circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, rgba(190, 218, 255, 0.24) 0%, rgba(255, 194, 128, 0.14) 36%, rgba(168, 120, 255, 0.08) 62%, transparent 80%)`;
+    }
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const rx = -(dy / Math.max(1, cy)) * 1.4;
+      const ry = (dx / Math.max(1, cx)) * 1.4;
+      card.style.transform = `perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    }
+  };
+
+  const handleCardPointerLeave = () => {
+    setIsCardHovered(false);
+    if (cardRef.current) {
+      cardRef.current.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg)';
+    }
+  };
 
   const handleChange =
     (field: keyof ContactFormState) =>
@@ -120,9 +160,50 @@ export function ContactSection() {
           </p>
         </div>
 
-        {/* Right column: Bordered dark glass contact form card */}
+        {/* Right column: Bordered dark glass contact form card with chromatic liquid-metal hover effect */}
         <div className="lg:col-span-7 relative">
-          <div className="relative overflow-hidden rounded-xl border border-white/25 bg-black/78 backdrop-blur-md p-6 sm:p-10 shadow-[0_24px_64px_rgba(0,0,0,0.7)]">
+          {/* Outer chromatic dispersion light bloom tracking the cursor around the form */}
+          <div
+            ref={glowRef}
+            aria-hidden="true"
+            className={`pointer-events-none absolute -inset-6 rounded-[24px] blur-2xl z-0 transition-opacity duration-300 ${
+              isCardHovered ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+
+          <div
+            ref={cardRef}
+            onPointerEnter={() => setIsCardHovered(true)}
+            onPointerMove={handleCardPointerMove}
+            onPointerLeave={handleCardPointerLeave}
+            className="relative z-10 rounded-xl border border-white/25 bg-black/78 backdrop-blur-md p-6 sm:p-10 shadow-[0_24px_64px_rgba(0,0,0,0.7),inset_0_0_24px_rgba(0,0,0,0.72)] transition-[transform,border-color,box-shadow] duration-250 ease-out will-change-transform motion-reduce:transform-none"
+          >
+            {/* Liquid-chrome chromatic conic border ring masked strictly to the perimeter */}
+            <div
+              ref={ringRef}
+              aria-hidden="true"
+              style={{
+                padding: '2px',
+                background:
+                  'conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,0.95) 0deg, rgba(130,220,255,0.85) 18deg, rgba(64,72,96,0.35) 55deg, rgba(255,255,255,0.88) 128deg, rgba(255,198,92,0.82) 150deg, rgba(215,96,255,0.45) 172deg, rgba(38,40,48,0.28) 215deg, rgba(145,212,255,0.75) 295deg, rgba(255,255,255,0.95) 360deg)',
+                WebkitMask:
+                  'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                WebkitMaskComposite: 'xor',
+                mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                maskComposite: 'exclude',
+              }}
+              className={`pointer-events-none absolute -inset-[1px] rounded-xl z-20 transition-opacity duration-300 ${
+                isCardHovered ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+
+            {/* Subtle inner shadow & metallic rim bevel echoed from the reference */}
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.28),inset_0_-1px_1px_rgba(130,210,255,0.22),inset_0_0_28px_rgba(0,0,0,0.8)] z-10 transition-opacity duration-300 ${
+                isCardHovered ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
 
             {submitted ? (
               <div className="relative z-10 py-10 sm:py-14 flex flex-col items-center text-center animate-fade-in">

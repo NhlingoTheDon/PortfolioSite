@@ -1,7 +1,9 @@
 import { useCallback, useRef } from 'react';
 import { BitmapWaveCanvas } from './BitmapWaveCanvas';
+import { DraggableSticker } from './DraggableSticker';
 
 const ABOUT_BG_IMAGE = '/assets/aistudio/neon-profile-in-purple-light-ascii_1224930c.png';
+const LIGHTNING_STICKER_SRC = '/assets/aistudio/orange_lightning_sticker_trimmed.png';
 
 const educationItems = [
   {
@@ -64,9 +66,13 @@ export function AboutEducationSection() {
         />
       </div>
 
-      {/* Top-right intro block */}
-      <div className="relative z-10 w-full flex justify-start lg:justify-end">
-        <div className="w-full max-w-[680px]">
+      {/* Top intro block: peelable draggable portrait sticker on the left of the heading */}
+      <div className="pointer-events-none relative z-20 w-full max-w-[1320px] mx-auto flex flex-col lg:flex-row items-start lg:justify-start gap-8 lg:gap-14 xl:gap-16">
+        <div className="pointer-events-auto w-full lg:w-auto flex justify-start lg:-mt-2 lg:-ml-10 xl:-ml-12 shrink-0">
+          <DraggableSticker sectionRef={sectionRef} />
+        </div>
+
+        <div className="pointer-events-auto w-full max-w-[680px]">
           <h2
             id="about-heading"
             className="text-[clamp(2.8rem,6.5vw,5.4rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.035em] text-[#f74b00]"
@@ -122,6 +128,20 @@ export function AboutEducationSection() {
             </div>
           ))}
         </div>
+      </div>
+      {/* Glossy orange lightning bolt sticker resting on the right of My Education, strictly behind content elements */}
+      <div className="pointer-events-none absolute right-5 sm:right-10 top-[56%] sm:top-[58%] lg:top-auto lg:bottom-36 lg:right-14 xl:right-[125px] z-[5]">
+        <DraggableSticker
+          sectionRef={sectionRef}
+          src={LIGHTNING_STICKER_SRC}
+          alt="Glossy orange lightning bolt sticker"
+          ariaLabel="Flexible flickable orange lightning bolt sticker — peel, drag, and flick behind elements inside the About section"
+          imgWidth={575}
+          imgHeight={640}
+          restRotation={0}
+          behindContent
+          className="w-[155px] sm:w-[200px] lg:w-[245px] xl:w-[285px]"
+        />
       </div>
     </section>
   );

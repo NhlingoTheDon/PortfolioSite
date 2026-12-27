@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Mail, MapPin } from 'lucide-react';
 
 interface FooterLink {
@@ -36,7 +37,59 @@ const SOCIAL_LINKS = [
   },
 ];
 
+const MATRIX_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+const MATRIX_LENGTH = 5400;
+
+function generateRandomString(length: number): string {
+  let result = '';
+  for (let i = 0; i < length; i += 1) {
+    result += MATRIX_CHARS.charAt(Math.floor(Math.random() * MATRIX_CHARS.length));
+  }
+  return result;
+}
+
 export function FooterSection() {
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const gradientRef = useRef<HTMLDivElement | null>(null);
+  const charsRef = useRef<HTMLDivElement | null>(null);
+  const lastShuffleRef = useRef(0);
+  const reducedMotionRef = useRef(false);
+
+  const [isHovered, setIsHovered] = useState(false);
+  const [randomText, setRandomText] = useState('');
+
+  useEffect(() => {
+    reducedMotionRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setRandomText(generateRandomString(MATRIX_LENGTH));
+  }, []);
+
+  const updateMask = useCallback((x: number, y: number) => {
+    const mask = `radial-gradient(280px circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, white 0%, rgba(255,255,255,0.65) 42%, transparent 100%)`;
+    if (gradientRef.current) {
+      gradientRef.current.style.maskImage = mask;
+      gradientRef.current.style.webkitMaskImage = mask;
+    }
+    if (charsRef.current) {
+      charsRef.current.style.maskImage = mask;
+      charsRef.current.style.webkitMaskImage = mask;
+    }
+  }, []);
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const rect = panel.getBoundingClientRect();
+    updateMask(event.clientX - rect.left, event.clientY - rect.top);
+
+    if (!reducedMotionRef.current) {
+      const now = performance.now();
+      if (now - lastShuffleRef.current > 65) {
+        lastShuffleRef.current = now;
+        setRandomText(generateRandomString(MATRIX_LENGTH));
+      }
+    }
+  };
+
   const handleScrollTo = (sectionId: string) => {
     if (sectionId === 'top') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -53,9 +106,50 @@ export function FooterSection() {
       aria-label="Site footer"
       className="relative z-10 w-full bg-black px-5 sm:px-8 lg:px-10 pt-8 sm:pt-10 pb-8 sm:pb-10"
     >
-      {/* Seamless single-stroke rounded border panel with unbroken top-left corner join */}
-      <div className="w-full rounded-[28px] sm:rounded-[34px] border border-white/20 bg-black px-7 sm:px-12 lg:px-14 py-10 sm:py-14 lg:py-16 min-h-[300px] sm:min-h-[350px] lg:min-h-[390px] flex flex-col">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-12 sm:gap-8">
+      {/* Seamless single-stroke rounded border panel with Evervault spotlight matrix hover effect */}
+      <div
+        ref={panelRef}
+        onPointerEnter={(event) => {
+          setIsHovered(true);
+          handlePointerMove(event);
+        }}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={() => setIsHovered(false)}
+        className={`relative overflow-hidden w-full rounded-[28px] sm:rounded-[34px] border bg-black px-7 sm:px-12 lg:px-14 py-10 sm:py-14 lg:py-16 min-h-[300px] sm:min-h-[350px] lg:min-h-[390px] flex flex-col transition-colors duration-300 ${
+          isHovered ? 'border-white/32' : 'border-white/20'
+        }`}
+      >
+        {/* Evervault orange-navy-white radial spotlight gradient */}
+        <div
+          ref={gradientRef}
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 bg-gradient-to-r from-[#f74b00] via-[#0b1f4d] to-[#f8fafc] transition-opacity duration-500 ${
+            isHovered ? 'opacity-82' : 'opacity-0'
+          }`}
+        />
+
+        {/* Evervault regenerating monospace character matrix revealed inside the cursor spotlight */}
+        <div
+          ref={charsRef}
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-500 mix-blend-overlay ${
+            isHovered ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <p className="font-mono text-[11px] leading-[1.35] font-bold tracking-[0.04em] text-white break-all whitespace-pre-wrap select-none p-2">
+            {randomText}
+          </p>
+        </div>
+
+        {/* Soft contrast veil keeping footer links crisp over the spotlight */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 bg-black/28 transition-opacity duration-500 ${
+            isHovered ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-12 sm:gap-8">
           {/* Left navigation list */}
           <nav aria-label="Footer navigation" className="flex flex-col items-start gap-2.5 sm:gap-3">
             {FOOTER_LINKS.map((link) => (
@@ -66,7 +160,7 @@ export function FooterSection() {
                   event.preventDefault();
                   handleScrollTo(link.sectionId);
                 }}
-                className="text-[20px] sm:text-[22px] lg:text-[23px] font-medium leading-[1.32] tracking-[-0.015em] text-[#fffdfd] transition-colors duration-150 hover:text-[#f74b00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-4 focus-visible:ring-offset-black rounded-sm whitespace-nowrap"
+                className="text-[20px] sm:text-[22px] lg:text-[23px] font-medium leading-[1.32] tracking-[-0.015em] text-[#fffdfd] [text-shadow:0_1px_10px_rgba(0,0,0,0.65)] transition-colors duration-150 hover:text-[#f74b00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-4 focus-visible:ring-offset-black rounded-sm whitespace-nowrap"
               >
                 {link.label}
               </a>
@@ -83,24 +177,24 @@ export function FooterSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={social.name}
-                  className="w-[44px] h-[44px] rounded-[11px] border border-white/20 bg-white/[0.02] text-[#fffdfd] inline-flex items-center justify-center transition-colors duration-150 hover:border-[#f74b00] hover:text-[#f74b00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                  className="w-[44px] h-[44px] rounded-[11px] border border-white/25 bg-black/45 backdrop-blur-sm text-[#fffdfd] inline-flex items-center justify-center transition-colors duration-150 hover:border-[#f74b00] hover:text-[#f74b00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
                   {social.icon}
                 </a>
               ))}
             </div>
 
-            <address className="not-italic flex flex-col items-start sm:items-end gap-3 text-[15px] sm:text-[16px] leading-[1.4] text-[#fffdfd]/85 font-normal">
+            <address className="not-italic flex flex-col items-start sm:items-end gap-3 text-[15px] sm:text-[16px] leading-[1.4] text-[#fffdfd]/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.75)] font-normal">
               <a
                 href="mailto:nhlanhla.blessing.shabangu@gmail.com"
                 className="inline-flex items-center gap-2.5 transition-colors duration-150 hover:text-[#f74b00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm"
               >
-                <Mail className="w-[17px] h-[17px] text-[#fffdfd]/75 shrink-0" strokeWidth={1.65} aria-hidden="true" />
+                <Mail className="w-[17px] h-[17px] text-[#fffdfd]/85 shrink-0" strokeWidth={1.65} aria-hidden="true" />
                 <span>nhlanhla.blessing.shabangu@gmail.com</span>
               </a>
 
               <span className="inline-flex items-center gap-2.5">
-                <MapPin className="w-[17px] h-[17px] text-[#fffdfd]/75 shrink-0" strokeWidth={1.65} aria-hidden="true" />
+                <MapPin className="w-[17px] h-[17px] text-[#fffdfd]/85 shrink-0" strokeWidth={1.65} aria-hidden="true" />
                 <span>Gauteng, South Africa</span>
               </span>
             </address>
