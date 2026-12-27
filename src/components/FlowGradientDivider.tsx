@@ -1,4 +1,7 @@
 import { useEffect, useRef } from 'react';
+import { DraggableSticker } from './DraggableSticker';
+
+const LAPTOP_STICKER_SRC = '/assets/aistudio/halftone_laptop_sticker_trimmed.png';
 
 // Palette derived from the reference gradient (exact brand #f74b00 orange, blueish teal, warm white, deep black)
 const ORANGE_RGB = [247, 75, 0] as const;
@@ -61,6 +64,7 @@ const PROJECTS_EDGE_STOPS: ReadonlyArray<readonly [number, readonly [number, num
 ];
 
 export function FlowGradientDivider() {
+  const outerRef = useRef<HTMLDivElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -433,17 +437,37 @@ export function FlowGradientDivider() {
 
   return (
     <div
-      ref={wrapperRef}
-      aria-hidden="true"
-      className="relative z-30 w-full h-[80px] sm:h-[96px] lg:h-[112px] -my-[40px] sm:-my-[48px] lg:-my-[56px] overflow-hidden select-none bg-transparent"
-      style={{
-        maskImage:
-          'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 18%, black 42%, black 58%, rgba(0,0,0,0.45) 82%, transparent 100%)',
-        WebkitMaskImage:
-          'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 18%, black 42%, black 58%, rgba(0,0,0,0.45) 82%, transparent 100%)',
-      }}
+      ref={outerRef}
+      className="relative z-30 w-full h-[80px] sm:h-[96px] lg:h-[112px] -my-[40px] sm:-my-[48px] lg:-my-[56px] select-none bg-transparent"
     >
-      <canvas ref={canvasRef} className="block w-full h-full pointer-events-none" />
+      <div
+        ref={wrapperRef}
+        aria-hidden="true"
+        className="w-full h-full overflow-hidden bg-transparent"
+        style={{
+          maskImage:
+            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 18%, black 42%, black 58%, rgba(0,0,0,0.45) 82%, transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 18%, black 42%, black 58%, rgba(0,0,0,0.45) 82%, transparent 100%)',
+        }}
+      >
+        <canvas ref={canvasRef} className="block w-full h-full pointer-events-none" />
+      </div>
+
+      {/* Fixed halftone laptop typing sticker centered between My Education and Projects (hover peel only) */}
+      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-40">
+        <DraggableSticker
+          sectionRef={outerRef}
+          src={LAPTOP_STICKER_SRC}
+          alt="Halftone hands typing on a laptop sticker"
+          ariaLabel="Decorative halftone hands typing on a laptop sticker with hover peel effect"
+          imgWidth={640}
+          imgHeight={545}
+          restRotation={0}
+          draggable={false}
+          className="w-[155px] sm:w-[190px] lg:w-[215px] xl:w-[235px]"
+        />
+      </div>
     </div>
   );
 }

@@ -19,6 +19,166 @@ interface DraggableStickerProps {
   restRotation?: number;
   className?: string;
   behindContent?: boolean;
+  behindZClass?: string;
+  priority?: number;
+  draggable?: boolean;
+}
+
+interface StickerController {
+  getPriority: () => number;
+  isDragging: () => boolean;
+  canInteract: () => boolean;
+  hitTest: (clientX: number, clientY: number) => boolean;
+  hoverMove: (clientX: number, clientY: number) => void;
+  hoverLeave: () => void;
+  startDrag: (clientX: number, clientY: number, pointerId: number) => void;
+  moveDrag: (clientX: number, clientY: number) => void;
+  endDrag: () => void;
+}
+
+interface SectionStickerHub {
+  controllers: Set<StickerController>;
+  active: StickerController | null;
+  activePointerId: number;
+  cleanup: () => void;
+}
+
+const sectionHubs = new WeakMap<HTMLElement, SectionStickerHub>();
+
+function registerSectionSticker(section: HTMLElement, controller: StickerController): () => void {
+  let hub = sectionHubs.get(section);
+
+  if (!hub) {
+    const controllers = new Set<StickerController>();
+    const state: SectionStickerHub = {
+      controllers,
+      active: null,
+      activePointerId: -1,
+      cleanup: () => {},
+    };
+
+    const sortedControllers = () =>
+      Array.from(controllers).sort((a, b) => b.getPriority() - a.getPriority());
+
+    const findHit = (clientX: number, clientY: number): StickerController | null => {
+      for (const ctrl of sortedControllers()) {
+        if (ctrl.canInteract() && ctrl.hitTest(clientX, clientY)) {
+          return ctrl;
+        }
+      }
+      return null;
+    };
+
+    const onWindowMove = (event: PointerEvent) => {
+      if (!state.active || event.pointerId !== state.activePointerId) return;
+      state.active.moveDrag(event.clientX, event.clientY);
+    };
+
+    const finishWindowDrag = (event: PointerEvent) => {
+      if (!state.active || event.pointerId !== state.activePointerId) return;
+      const ctrl = state.active;
+      state.active = null;
+      state.activePointerId = -1;
+      window.removeEventListener('pointermove', onWindowMove);
+      window.removeEventListener('pointerup', finishWindowDrag);
+      window.removeEventListener('pointercancel', finishWindowDrag);
+      ctrl.endDrag();
+    };
+
+    const onSectionPointerMove = (event: PointerEvent) => {
+      if (state.active) return;
+      const hit = findHit(event.clientX, event.clientY);
+      for (const ctrl of controllers) {
+        if (ctrl === hit) {
+          ctrl.hoverMove(event.clientX, event.clientY);
+        } else {
+          ctrl.hoverLeave();
+        }
+      }
+    };
+
+    const onSectionPointerLeave = () => {
+      if (state.active) return;
+      for (const ctrl of controllers) {
+        ctrl.hoverLeave();
+      }
+    };
+
+    const onSectionPointerDown = (event: PointerEvent) => {
+      if (event.button !== 0 && event.pointerType === 'mouse') return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest('a, button, input, textarea, select, [role="button"]')
+      ) {
+        return;
+      }
+
+      const hit = findHit(event.clientX, event.clientY);
+      if (!hit) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      for (const ctrl of controllers) {
+        if (ctrl !== hit) ctrl.hoverLeave();
+      }
+
+      state.active = hit;
+      state.activePointerId = event.pointerId;
+      hit.startDrag(event.clientX, event.clientY, event.pointerId);
+
+      window.addEventListener('pointermove', onWindowMove);
+      window.addEventListener('pointerup', finishWindowDrag);
+      window.addEventListener('pointercancel', finishWindowDrag);
+    };
+
+    const onSectionTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 1) return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest('a, button, input, textarea, select, [role="button"]')
+      ) {
+        return;
+      }
+      const touch = event.touches[0];
+      if (findHit(touch.clientX, touch.clientY)) {
+        // Prevent page scroll from hijacking touch drag even if sticker sits behind text/cards
+        event.preventDefault();
+      }
+    };
+
+    section.addEventListener('pointermove', onSectionPointerMove);
+    section.addEventListener('pointerleave', onSectionPointerLeave);
+    section.addEventListener('pointerdown', onSectionPointerDown);
+    section.addEventListener('touchstart', onSectionTouchStart, { passive: false });
+
+    state.cleanup = () => {
+      section.removeEventListener('pointermove', onSectionPointerMove);
+      section.removeEventListener('pointerleave', onSectionPointerLeave);
+      section.removeEventListener('pointerdown', onSectionPointerDown);
+      section.removeEventListener('touchstart', onSectionTouchStart);
+      window.removeEventListener('pointermove', onWindowMove);
+      window.removeEventListener('pointerup', finishWindowDrag);
+      window.removeEventListener('pointercancel', finishWindowDrag);
+    };
+
+    hub = state;
+    sectionHubs.set(section, hub);
+  }
+
+  hub.controllers.add(controller);
+
+  return () => {
+    hub.controllers.delete(controller);
+    if (hub.active === controller) {
+      hub.active = null;
+      hub.activePointerId = -1;
+    }
+    if (hub.controllers.size === 0) {
+      hub.cleanup();
+      sectionHubs.delete(section);
+    }
+  };
 }
 
 interface VelocitySample {
@@ -289,7 +449,11 @@ export function DraggableSticker({
   restRotation = DEFAULT_REST_ROTATION,
   className = 'w-[252px] sm:w-[300px] lg:w-[348px] xl:w-[384px]',
   behindContent = false,
+  behindZClass = 'z-[5]',
+  priority,
+  draggable = true,
 }: DraggableStickerProps) {
+  const effectivePriority = priority ?? (behindContent ? 5 : 30);
   const aspect = imgWidth / Math.max(1, imgHeight);
   const hitW = aspect >= 1 ? 96 : Math.max(48, Math.round(96 * aspect));
   const hitH = aspect >= 1 ? Math.max(48, Math.round(96 / aspect)) : 96;
@@ -1053,8 +1217,13 @@ export function DraggableSticker({
     };
   }, [aspect, hitH, hitW, renderFrame, src]);
 
-  // Snap smoothly back home & lock dragging once the user leaves the About Me section
+  // Snap smoothly back home & lock dragging once the user leaves the section
   useEffect(() => {
+    if (!draggable) {
+      setInSection(true);
+      return;
+    }
+
     const section = sectionRef.current;
     if (!section) return;
 
@@ -1071,139 +1240,80 @@ export function DraggableSticker({
 
     observer.observe(section);
     return () => observer.disconnect();
-  }, [sectionRef, resetHome]);
+  }, [draggable, sectionRef, resetHome]);
 
-  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!inSection) return;
-    if (event.button !== 0 && event.pointerType === 'mouse') return;
+  const startDragAt = useCallback(
+    (clientX: number, clientY: number, pointerId: number) => {
+      if (!draggable || !inSection) return;
+      const { u, v, lx, ly } = toStickerLocalUV(clientX, clientY);
+      if (!isHitOnSticker(u, v)) return;
 
-    const { u, v, lx, ly } = toStickerLocalUV(event.clientX, event.clientY);
-    if (!isHitOnSticker(u, v)) return;
+      const p = physRef.current;
+      const now = performance.now();
 
-    event.preventDefault();
-    event.stopPropagation();
+      // Catch effortlessly even mid-flight!
+      p.mode = 'dragging';
+      p.pointerId = pointerId;
+      p.grabOffsetX = clientX - p.x;
+      p.grabOffsetY = clientY - p.y;
+      p.dragTargetX = p.x;
+      p.dragTargetY = p.y;
+      p.grabLocalX = lx;
+      p.grabLocalY = ly;
+      p.targetGrabStrength = 1;
+      p.targetLift = 0.26;
+      p.vLift += 0.045;
+      p.samples = [{ x: clientX, y: clientY, t: now }];
 
-    const el = stickerRef.current;
-    if (!el) return;
-    try {
-      el.setPointerCapture(event.pointerId);
-    } catch {
-      // Ignore synthetic events without active pointer capture
-    }
-
-    const p = physRef.current;
-    const now = performance.now();
-
-    // Catch effortlessly even mid-flight!
-    p.mode = 'dragging';
-    p.pointerId = event.pointerId;
-    p.grabOffsetX = event.clientX - p.x;
-    p.grabOffsetY = event.clientY - p.y;
-    p.dragTargetX = p.x;
-    p.dragTargetY = p.y;
-    p.grabLocalX = lx;
-    p.grabLocalY = ly;
-    p.targetGrabStrength = 1;
-    p.targetLift = 0.26;
-    p.vLift += 0.045;
-    p.samples = [{ x: event.clientX, y: event.clientY, t: now }];
-
-    // Slight peel toward grabbed edge
-    const gLen = Math.hypot(lx, ly);
-    if (gLen > 0.08) {
-      p.targetCurlDirX = lx / gLen;
-      p.targetCurlDirY = ly / gLen;
-      p.targetCurlAmount = 0.26;
-      p.targetCurlRadius = 0.125;
-    }
-
-    setIsDragging(true);
-    setIsHovered(true);
-    ensureLoop();
-  };
-
-  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    const p = physRef.current;
-    if (!inSection && p.mode !== 'dragging') return;
-
-    if (p.mode !== 'dragging') {
-      const { u, v, lx, ly } = toStickerLocalUV(event.clientX, event.clientY);
-      const hit = isHitOnSticker(u, v);
-
-      if (!hit) {
-        if (isHovered) {
-          setIsHovered(false);
-          p.targetTiltX = 0;
-          p.targetTiltY = 0;
-          p.targetLift = 0;
-          p.targetCurlAmount = 0;
-          p.targetSheenStrength = 0;
-          ensureLoop();
-        }
-        return;
+      // Slight peel toward grabbed edge
+      const gLen = Math.hypot(lx, ly);
+      if (gLen > 0.08) {
+        p.targetCurlDirX = lx / gLen;
+        p.targetCurlDirY = ly / gLen;
+        p.targetCurlAmount = 0.26;
+        p.targetCurlRadius = 0.125;
       }
 
-      if (!isHovered) setIsHovered(true);
+      setIsDragging(true);
+      setIsHovered(true);
+      ensureLoop();
+    },
+    [draggable, ensureLoop, inSection, isHitOnSticker, toStickerLocalUV]
+  );
 
-      // Gentle hover tilt & crisp corner peel tracking nearest die-cut edge
-      p.targetTiltX = clamp((0.5 - v) * 0.24, -0.14, 0.14);
-      p.targetTiltY = clamp((u - 0.5) * 0.24, -0.14, 0.14);
-      p.targetLift = 0.08;
-      p.sheenX = lerp(p.sheenX, u, 0.35);
-      p.sheenY = lerp(p.sheenY, v, 0.35);
-      p.targetSheenStrength = 0.58;
+  const moveDragAt = useCallback(
+    (clientX: number, clientY: number) => {
+      const p = physRef.current;
+      if (p.mode !== 'dragging') return;
 
-      const distFromCenter = Math.hypot(lx, ly);
-      if (distFromCenter > 0.05) {
-        p.targetCurlDirX = lx / distFromCenter;
-        p.targetCurlDirY = ly / distFromCenter;
-        // Stronger natural dog-ear peel the closer you move toward an edge/corner
-        p.targetCurlAmount = clamp((distFromCenter - 0.12) * 1.45, 0.1, 0.52);
-        p.targetCurlRadius = 0.115;
+      const now = performance.now();
+      const rawX = clientX - p.grabOffsetX;
+      const rawY = clientY - p.grabOffsetY;
+
+      const bounds = getSectionBounds();
+      if (bounds) {
+        p.dragTargetX = clamp(rawX, bounds.minX, bounds.maxX);
+        p.dragTargetY = clamp(rawY, bounds.minY, bounds.maxY);
+      } else {
+        p.dragTargetX = rawX;
+        p.dragTargetY = rawY;
+      }
+
+      // Keep recent 100ms window of pointer samples for silky accurate flick inertia
+      p.samples.push({ x: clientX, y: clientY, t: now });
+      const cutoff = now - 105;
+      while (p.samples.length > 2 && p.samples[0].t < cutoff) {
+        p.samples.shift();
       }
 
       ensureLoop();
-      return;
-    }
+    },
+    [ensureLoop, getSectionBounds]
+  );
 
-    if (event.pointerId !== p.pointerId) return;
-
-    const now = performance.now();
-    const rawX = event.clientX - p.grabOffsetX;
-    const rawY = event.clientY - p.grabOffsetY;
-
-    const bounds = getSectionBounds();
-    if (bounds) {
-      // Soft rubber resistance slightly past section edges before clamping
-      p.dragTargetX = clamp(rawX, bounds.minX, bounds.maxX);
-      p.dragTargetY = clamp(rawY, bounds.minY, bounds.maxY);
-    } else {
-      p.dragTargetX = rawX;
-      p.dragTargetY = rawY;
-    }
-
-    // Keep recent 100ms window of pointer samples for silky accurate flick inertia
-    p.samples.push({ x: event.clientX, y: event.clientY, t: now });
-    const cutoff = now - 105;
-    while (p.samples.length > 2 && p.samples[0].t < cutoff) {
-      p.samples.shift();
-    }
-
-    ensureLoop();
-  };
-
-  const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+  const endDragAt = useCallback(() => {
     const p = physRef.current;
-    if (p.mode !== 'dragging' || event.pointerId !== p.pointerId) return;
-
-    const el = stickerRef.current;
-    if (el) {
-      try {
-        el.releasePointerCapture(event.pointerId);
-      } catch {
-        // Ignore if already released
-      }
-    }
+    if (p.mode !== 'dragging') return;
 
     // Compute smooth weighted release velocity (in px per 16.67ms frame)
     const now = performance.now();
@@ -1215,12 +1325,10 @@ export function DraggableSticker({
       const first = recent[0];
       const last = recent[recent.length - 1];
       const elapsed = Math.max(8, last.t - first.t);
-      // Convert px/ms -> px/frame (16.67ms)
       releaseVx = ((last.x - first.x) / elapsed) * 16.67;
       releaseVy = ((last.y - first.y) / elapsed) * 16.67;
     }
 
-    // Blend slightly with current spring velocity so fast flicks feel seamless
     const vx = clamp(releaseVx * 0.85 + p.vx * 0.25, -52, 52);
     const vy = clamp(releaseVy * 0.85 + p.vy * 0.25, -52, 52);
     const speed = Math.hypot(vx, vy);
@@ -1231,11 +1339,10 @@ export function DraggableSticker({
     setIsDragging(false);
 
     if (speed > 2.4 && !reducedMotionRef.current) {
-      // Flick! Launch seamlessly across the About Me section with smooth momentum
+      // Flick! Launch seamlessly across the section with smooth momentum
       p.mode = 'flying';
       p.vx = vx * 1.12;
       p.vy = vy * 1.12;
-      // Subtle tasteful spin derived from grab offset × flick vector
       const spin = (p.grabLocalX * vy - p.grabLocalY * vx) * 0.14;
       p.vRot = clamp(spin, -4.5, 4.5);
     } else {
@@ -1255,9 +1362,38 @@ export function DraggableSticker({
     }
 
     ensureLoop();
-  };
+  }, [ensureLoop, restRotation]);
 
-  const handlePointerLeave = () => {
+  const hoverAt = useCallback(
+    (clientX: number, clientY: number) => {
+      const p = physRef.current;
+      if (!inSection || p.mode === 'dragging') return;
+
+      const { u, v, lx, ly } = toStickerLocalUV(clientX, clientY);
+      setIsHovered(true);
+
+      // Gentle hover tilt & crisp corner peel tracking nearest die-cut edge
+      p.targetTiltX = clamp((0.5 - v) * 0.24, -0.14, 0.14);
+      p.targetTiltY = clamp((u - 0.5) * 0.24, -0.14, 0.14);
+      p.targetLift = 0.08;
+      p.sheenX = lerp(p.sheenX, u, 0.35);
+      p.sheenY = lerp(p.sheenY, v, 0.35);
+      p.targetSheenStrength = 0.58;
+
+      const distFromCenter = Math.hypot(lx, ly);
+      if (distFromCenter > 0.05) {
+        p.targetCurlDirX = lx / distFromCenter;
+        p.targetCurlDirY = ly / distFromCenter;
+        p.targetCurlAmount = clamp((distFromCenter - 0.12) * 1.45, 0.1, 0.52);
+        p.targetCurlRadius = 0.115;
+      }
+
+      ensureLoop();
+    },
+    [ensureLoop, inSection, toStickerLocalUV]
+  );
+
+  const hoverLeave = useCallback(() => {
     const p = physRef.current;
     if (p.mode === 'dragging') return;
     setIsHovered(false);
@@ -1269,6 +1405,72 @@ export function DraggableSticker({
       p.targetSheenStrength = 0;
       ensureLoop();
     }
+  }, [ensureLoop]);
+
+  // Register draggable stickers with the section hub so even stickers behind text/cards stay reachable anywhere in the section
+  const handlersRef = useRef({
+    effectivePriority,
+    inSection,
+    draggable,
+    toStickerLocalUV,
+    isHitOnSticker,
+    hoverAt,
+    hoverLeave,
+    startDragAt,
+    moveDragAt,
+    endDragAt,
+  });
+  handlersRef.current = {
+    effectivePriority,
+    inSection,
+    draggable,
+    toStickerLocalUV,
+    isHitOnSticker,
+    hoverAt,
+    hoverLeave,
+    startDragAt,
+    moveDragAt,
+    endDragAt,
+  };
+
+  useEffect(() => {
+    if (!draggable) return;
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const controller: StickerController = {
+      getPriority: () => handlersRef.current.effectivePriority,
+      isDragging: () => physRef.current.mode === 'dragging',
+      canInteract: () => handlersRef.current.draggable && handlersRef.current.inSection,
+      hitTest: (clientX, clientY) => {
+        const { u, v } = handlersRef.current.toStickerLocalUV(clientX, clientY);
+        return handlersRef.current.isHitOnSticker(u, v);
+      },
+      hoverMove: (clientX, clientY) => handlersRef.current.hoverAt(clientX, clientY),
+      hoverLeave: () => handlersRef.current.hoverLeave(),
+      startDrag: (clientX, clientY, pointerId) =>
+        handlersRef.current.startDragAt(clientX, clientY, pointerId),
+      moveDrag: (clientX, clientY) => handlersRef.current.moveDragAt(clientX, clientY),
+      endDrag: () => handlersRef.current.endDragAt(),
+    };
+
+    return registerSectionSticker(section, controller);
+  }, [draggable, sectionRef]);
+
+  // Local hover-only handlers for fixed non-draggable stickers (e.g. Statue, Halftone Laptop)
+  const handleLocalPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (draggable) return;
+    const { u, v } = toStickerLocalUV(event.clientX, event.clientY);
+    if (isHitOnSticker(u, v)) {
+      hoverAt(event.clientX, event.clientY);
+    } else {
+      hoverLeave();
+    }
+  };
+
+  const handleLocalPointerLeave = () => {
+    if (draggable) return;
+    hoverLeave();
   };
 
   const shadowFilter = isDragging
@@ -1278,7 +1480,7 @@ export function DraggableSticker({
       : 'drop-shadow(0 10px 18px rgba(0, 0, 0, 0.54))';
 
   const zClass = behindContent
-    ? 'z-[5]'
+    ? behindZClass
     : isDragging
       ? 'z-40'
       : inSection
@@ -1295,14 +1497,11 @@ export function DraggableSticker({
         ref={stickerRef}
         role="img"
         aria-label={ariaLabel}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onPointerLeave={handlePointerLeave}
-        className={`relative w-full h-full touch-none select-none will-change-transform ${zClass} ${
-          isDragging ? 'cursor-grabbing pointer-events-auto' : inSection ? 'pointer-events-auto' : 'pointer-events-none'
-        } ${!isDragging && isHovered ? 'cursor-grab' : ''}`}
+        onPointerMove={draggable ? undefined : handleLocalPointerMove}
+        onPointerLeave={draggable ? undefined : handleLocalPointerLeave}
+        className={`relative w-full h-full select-none will-change-transform ${zClass} ${
+          draggable ? 'pointer-events-none' : inSection ? 'pointer-events-auto' : 'pointer-events-none'
+        } ${draggable && isDragging ? 'cursor-grabbing' : draggable && isHovered ? 'cursor-grab' : ''}`}
       >
         {/* Padded WebGL surface renders flexible vinyl drape, corner peel curl & matte backing */}
         <canvas

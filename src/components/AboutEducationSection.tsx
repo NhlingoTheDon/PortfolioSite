@@ -4,6 +4,7 @@ import { DraggableSticker } from './DraggableSticker';
 
 const ABOUT_BG_IMAGE = '/assets/aistudio/neon-profile-in-purple-light-ascii_1224930c.png';
 const LIGHTNING_STICKER_SRC = '/assets/aistudio/orange_lightning_sticker_trimmed.png';
+const AZURE_STICKER_SRC = '/assets/aistudio/azure_a_sticker_trimmed.png';
 
 const educationItems = [
   {
@@ -67,15 +68,18 @@ export function AboutEducationSection() {
       </div>
 
       {/* Top intro block: peelable draggable portrait sticker on the left of the heading */}
-      <div className="pointer-events-none relative z-20 w-full max-w-[1320px] mx-auto flex flex-col lg:flex-row items-start lg:justify-start gap-8 lg:gap-14 xl:gap-16">
+      <div className="pointer-events-none relative z-20 w-full max-w-[1460px] mx-auto flex flex-col lg:flex-row items-start lg:justify-start lg:pl-[14%] gap-9 lg:gap-10 xl:gap-12">
         <div className="pointer-events-auto w-full lg:w-auto flex justify-start lg:-mt-2 lg:-ml-10 xl:-ml-12 shrink-0">
-          <DraggableSticker sectionRef={sectionRef} />
+          <DraggableSticker
+            sectionRef={sectionRef}
+            className="w-[302px] sm:w-[360px] lg:w-[418px] xl:w-[461px]"
+          />
         </div>
 
-        <div className="pointer-events-auto w-full max-w-[680px]">
+        <div className="pointer-events-auto w-full lg:flex-1 lg:min-w-0 max-w-[816px]">
           <h2
             id="about-heading"
-            className="text-[clamp(2.8rem,6.5vw,5.4rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.035em] text-[#f74b00]"
+            className="text-[clamp(3.36rem,7.8vw,6.48rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.035em] text-[#f74b00]"
           >
             Hello, I&apos;m
             <br />
@@ -84,7 +88,7 @@ export function AboutEducationSection() {
             Shabangu
           </h2>
 
-          <p className="mt-7 sm:mt-8 max-w-[540px] rounded-2xl bg-[#1f1f22]/82 backdrop-blur-md border border-white/15 px-6 py-5 shadow-[0_8px_32px_rgba(0,0,0,0.28)] text-[15px] sm:text-[16px] leading-[1.6] text-white/95 font-medium">
+          <p className="mt-8 sm:mt-10 max-w-[648px] rounded-[19px] bg-[#1f1f22]/82 backdrop-blur-md border border-white/15 px-[29px] py-6 shadow-[0_8px_32px_rgba(0,0,0,0.28)] text-[18px] sm:text-[19.2px] leading-[1.6] text-white/95 font-medium">
             I&apos;m a junior software engineer who learns by building. From a
             tender anomaly detector for South African procurement to full-stack
             web apps, I use C#, .NET, Azure and Docker to turn complex problems
@@ -94,8 +98,8 @@ export function AboutEducationSection() {
       </div>
 
       {/* Bottom-left education block */}
-      <div id="education" className="relative z-10 w-full max-w-[780px] scroll-mt-12">
-        <h3 className="text-[clamp(2.4rem,5.4vw,4.35rem)] font-extrabold uppercase leading-[0.93] tracking-[-0.035em] text-white">
+      <div id="education" className="relative z-10 w-full max-w-[897px] lg:ml-[10%] scroll-mt-12">
+        <h3 className="text-[clamp(2.76rem,6.21vw,5rem)] font-extrabold uppercase leading-[0.93] tracking-[-0.035em] text-white">
           My
           <br />
           Education
@@ -103,34 +107,34 @@ export function AboutEducationSection() {
 
         <div
           aria-hidden="true"
-          className="mt-4 h-[3px] w-24 bg-[#f74b00]"
+          className="mt-[18px] h-[3.5px] w-28 bg-[#f74b00]"
         />
 
-        <p className="mt-5 sm:mt-6 max-w-[620px] rounded-2xl bg-[#1f1f22]/82 backdrop-blur-md border border-white/15 px-6 py-5 shadow-[0_8px_32px_rgba(0,0,0,0.28)] text-[15px] sm:text-[16px] leading-[1.6] text-white/95 font-medium">
+        <p className="mt-6 sm:mt-7 max-w-[713px] rounded-[18px] bg-[#1f1f22]/82 backdrop-blur-md border border-white/15 px-[28px] py-[23px] shadow-[0_8px_32px_rgba(0,0,0,0.28)] text-[17.25px] sm:text-[18.4px] leading-[1.6] text-white/95 font-medium">
           My academic journey and hands-on engineering projects have built a
           strong foundation in algorithms, software architecture, and
           user-centered development — continuously learning and refining my
           craft.
         </p>
 
-        <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="mt-9 sm:mt-[46px] grid grid-cols-1 sm:grid-cols-3 gap-[18px]">
           {educationItems.map((item) => (
             <div
               key={item.title}
-              className="rounded-xl bg-[#1f1f22]/82 backdrop-blur-md border border-white/15 px-5 py-4 shadow-[0_8px_24px_rgba(0,0,0,0.22)]"
+              className="rounded-[14px] bg-[#1f1f22]/82 backdrop-blur-md border border-white/15 px-[23px] py-[18px] shadow-[0_8px_24px_rgba(0,0,0,0.22)]"
             >
-              <p className="text-[15px] sm:text-[15.5px] font-semibold text-white leading-snug">
+              <p className="text-[17.25px] sm:text-[17.8px] font-semibold text-white leading-snug">
                 {item.title}
               </p>
-              <p className="mt-1 text-[13.5px] sm:text-[14px] text-white/75 font-normal tabular-nums">
+              <p className="mt-1 text-[15.5px] sm:text-[16.1px] text-white/75 font-normal tabular-nums">
                 {item.period}
               </p>
             </div>
           ))}
         </div>
       </div>
-      {/* Glossy orange lightning bolt sticker resting on the right of My Education, strictly behind content elements */}
-      <div className="pointer-events-none absolute right-5 sm:right-10 top-[56%] sm:top-[58%] lg:top-auto lg:bottom-36 lg:right-14 xl:right-[125px] z-[5]">
+      {/* Glossy orange lightning bolt sticker resting on the right of My Education, strictly behind content elements and slightly overlaying the Azure A sticker */}
+      <div className="pointer-events-none absolute right-[calc(1.25rem+10%)] sm:right-[calc(2rem+10%)] top-[52%] sm:top-[50%] lg:top-auto lg:bottom-[302px] xl:bottom-[272px] lg:right-[calc(1.75rem+10%)] xl:right-[calc(2.25rem+10%)] z-[6]">
         <DraggableSticker
           sectionRef={sectionRef}
           src={LIGHTNING_STICKER_SRC}
@@ -140,7 +144,26 @@ export function AboutEducationSection() {
           imgHeight={640}
           restRotation={0}
           behindContent
+          behindZClass="z-[6]"
+          priority={6}
           className="w-[155px] sm:w-[200px] lg:w-[245px] xl:w-[285px]"
+        />
+      </div>
+
+      {/* Glossy 3D Azure A sticker tucked slightly beneath the upper-left of the lightning bolt, sharing the exact same peel/flick animation */}
+      <div className="pointer-events-none absolute right-[calc(105px+10%)] sm:right-[calc(145px+10%)] top-[46%] sm:top-[44%] lg:top-auto lg:bottom-[412px] xl:bottom-[408px] lg:right-[calc(135px+10%)] xl:right-[calc(160px+10%)] z-[4]">
+        <DraggableSticker
+          sectionRef={sectionRef}
+          src={AZURE_STICKER_SRC}
+          alt="Glossy 3D blue Azure A sticker"
+          ariaLabel="Flexible flickable Azure A sticker — peel, drag, and flick behind elements inside the About section"
+          imgWidth={640}
+          imgHeight={443}
+          restRotation={0}
+          behindContent
+          behindZClass="z-[4]"
+          priority={4}
+          className="w-[135px] sm:w-[170px] lg:w-[205px] xl:w-[235px]"
         />
       </div>
     </section>

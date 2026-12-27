@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TECH_STACK_ITEMS } from './TechStackIcons';
 import { CardBody, CardContainer, CardItem } from './ThreeDCard';
+import { DraggableSticker } from './DraggableSticker';
 
 const SKILLS_BG_IMAGE = '/assets/aistudio/Neon_Swoosh_Across_the_Dark_d12ae8e5.png';
 const SOFT_SKILLS_BG_IMAGE = '/assets/aistudio/Neon_Heatmap_Capsule_Flow_dc6369b6.png';
+const STATUE_STICKER_SRC = '/assets/aistudio/statue_laptop_sticker_trimmed.png';
 
 interface ToolSkill {
   iconId: string;
@@ -287,17 +289,19 @@ export function SkillsSection() {
       {/* Bottom band: Soft Skills with full-bleed Neon Heatmap Capsule Flow background */}
       <div
         ref={softSkillsRef}
-        className="relative w-full overflow-hidden bg-black px-6 sm:px-12 lg:px-16 xl:px-[76px] pt-28 sm:pt-36 lg:pt-40 pb-28 sm:pb-36 lg:pb-40"
+        className="relative w-full bg-black px-6 sm:px-12 lg:px-16 xl:px-[76px] pt-28 sm:pt-36 lg:pt-40 pb-28 sm:pb-36 lg:pb-40"
       >
-        {/* Full-bleed neon heatmap capsule background */}
-        <img
-          src={SOFT_SKILLS_BG_IMAGE}
-          alt=""
-          aria-hidden="true"
-          referrerPolicy="no-referrer"
-          draggable={false}
-          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center select-none z-0 opacity-100"
-        />
+        {/* Background & color bridges wrapped so the fixed statue sticker can sit cleanly across the seam */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
+          {/* Full-bleed neon heatmap capsule background */}
+          <img
+            src={SOFT_SKILLS_BG_IMAGE}
+            alt=""
+            aria-hidden="true"
+            referrerPolicy="no-referrer"
+            draggable={false}
+            className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center select-none z-0 opacity-100"
+          />
 
         {/* Light balanced veil & soft edge vignette letting the vivid heatmap shine evenly across the band */}
         <div
@@ -358,6 +362,22 @@ export function SkillsSection() {
               'radial-gradient(ellipse 46% 85% at 86% 100%, rgba(225, 76, 18, 0.18) 0%, rgba(160, 46, 14, 0.06) 52%, rgba(0, 0, 0, 0) 100%)',
           }}
         />
+        </div>
+
+        {/* Fixed statue laptop sticker flush against the left border above Soft Skills (hover peel only) */}
+        <div className="pointer-events-none absolute left-0 -translate-x-[15%] -top-[28px] sm:-top-[38px] lg:-top-[48px] z-20">
+          <DraggableSticker
+            sectionRef={softSkillsRef}
+            src={STATUE_STICKER_SRC}
+            alt="Classical statue typing on a laptop sticker"
+            ariaLabel="Decorative statue typing on a laptop sticker with hover peel effect"
+            imgWidth={497}
+            imgHeight={640}
+            restRotation={0}
+            draggable={false}
+            className="w-[100px] sm:w-[130px] lg:w-[148px]"
+          />
+        </div>
 
         <div className="relative z-10 w-full max-w-[1320px] mx-auto">
           <div className="mb-12 sm:mb-16">
