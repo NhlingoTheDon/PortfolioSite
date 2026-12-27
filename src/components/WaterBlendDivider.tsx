@@ -1,4 +1,8 @@
 import { useEffect, useRef } from 'react';
+import { DraggableSticker } from './DraggableSticker';
+
+const COFFEE_STICKER_SRC = '/assets/aistudio/coffee_sticker_trimmed.png';
+const WORK_STICKER_SRC = '/assets/aistudio/work_sticker_trimmed.png';
 
 interface WaterWave {
   x: number;
@@ -55,6 +59,7 @@ function sampleSeamColor(nx: number): [number, number, number] {
 }
 
 export function WaterBlendDivider() {
+  const outerRef = useRef<HTMLDivElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -409,17 +414,62 @@ export function WaterBlendDivider() {
 
   return (
     <div
-      ref={wrapperRef}
-      aria-hidden="true"
-      className="relative z-30 w-full h-[80px] sm:h-[96px] lg:h-[112px] -my-[40px] sm:-my-[48px] lg:-my-[56px] overflow-hidden select-none bg-transparent"
-      style={{
-        maskImage:
-          'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.6) 24%, black 50%, rgba(0,0,0,0.6) 76%, transparent 100%)',
-        WebkitMaskImage:
-          'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.6) 24%, black 50%, rgba(0,0,0,0.6) 76%, transparent 100%)',
-      }}
+      ref={outerRef}
+      className="relative z-30 w-full h-[80px] sm:h-[96px] lg:h-[112px] -my-[40px] sm:-my-[48px] lg:-my-[56px] select-none bg-transparent"
     >
-      <canvas ref={canvasRef} className="block w-full h-full pointer-events-none" />
+      <div
+        ref={wrapperRef}
+        aria-hidden="true"
+        className="w-full h-full overflow-hidden bg-transparent"
+        style={{
+          maskImage:
+            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.6) 24%, black 50%, rgba(0,0,0,0.6) 76%, transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.6) 24%, black 50%, rgba(0,0,0,0.6) 76%, transparent 100%)',
+        }}
+      >
+        <canvas ref={canvasRef} className="block w-full h-full pointer-events-none" />
+      </div>
+
+      {/* Fixed WORK & coffee sticker duo centered between Projects and Tech Tools with extra-bendy hover peel */}
+      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-40">
+        <div className="pointer-events-none relative z-20">
+          <DraggableSticker
+            sectionRef={outerRef}
+            src={COFFEE_STICKER_SRC}
+            alt="Illustrated character holding a warm coffee mug sticker"
+            ariaLabel="Decorative coffee mug character sticker with extra-bendy hover peel effect"
+            imgWidth={640}
+            imgHeight={613}
+            restRotation={0}
+            draggable={false}
+            behindContent
+            behindZClass="z-20"
+            priority={30}
+            edgeBend={1.45}
+            className="w-[96px] sm:w-[114px] lg:w-[130px] xl:w-[140px]"
+          />
+        </div>
+
+        {/* Stacked WORK typography sticker overlaying the lower-right side of the coffee sticker */}
+        <div className="pointer-events-none absolute left-[71%] top-[33%] z-30">
+          <DraggableSticker
+            sectionRef={outerRef}
+            src={WORK_STICKER_SRC}
+            alt="Bold stacked WORK typography sticker"
+            ariaLabel="Decorative WORK typography sticker with extra-bendy hover peel effect"
+            imgWidth={438}
+            imgHeight={640}
+            restRotation={0}
+            draggable={false}
+            behindContent
+            behindZClass="z-30"
+            priority={40}
+            edgeBend={1.45}
+            className="w-[59px] sm:w-[71px] lg:w-[81px] xl:w-[87px]"
+          />
+        </div>
+      </div>
     </div>
   );
 }

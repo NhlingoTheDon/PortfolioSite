@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { TECH_STACK_ITEMS } from './TechStackIcons';
 import { CardBody, CardContainer, CardItem } from './ThreeDCard';
 import { DraggableSticker } from './DraggableSticker';
+import { TextLoop } from './TextLoop';
 
 const SKILLS_BG_IMAGE = '/assets/aistudio/Neon_Swoosh_Across_the_Dark_d12ae8e5.png';
 const SOFT_SKILLS_BG_IMAGE = '/assets/aistudio/Neon_Heatmap_Capsule_Flow_dc6369b6.png';
@@ -362,6 +363,37 @@ export function SkillsSection() {
               'radial-gradient(ellipse 46% 85% at 86% 100%, rgba(225, 76, 18, 0.18) 0%, rgba(160, 46, 14, 0.06) 52%, rgba(0, 0, 0, 0) 100%)',
           }}
         />
+        </div>
+
+        {/* Looping ribbon text animation sitting right behind the statue sticker above Soft Skills */}
+        <div className="pointer-events-auto absolute inset-x-0 top-[36px] sm:top-[45px] lg:top-[47px] -translate-y-1/2 z-[15] h-[52px] sm:h-[76px] lg:h-[96px] xl:h-[112px] flex items-center overflow-hidden">
+          <TextLoop
+            text="HAVE ✦ FUN"
+            shape="line"
+            speed={90}
+            direction="forward"
+            separator="✦"
+            curviness={90}
+            tilt={0}
+            fontSize={46}
+            fontWeight={800}
+            letterSpacing={1}
+            uppercase
+            ribbon
+            ribbonColor="#000000"
+            ribbonWidth={86}
+            edgeFade={0}
+            cross={false}
+            crossAngle={16}
+            draggable={false}
+            scrollBoost={0}
+            outline
+            pauseOnHover
+            outlineWidth={0.5}
+            color="#ffffff"
+            crossColor="#da6806"
+            className="w-full shrink-0"
+          />
         </div>
 
         {/* Fixed statue laptop sticker flush against the left border above Soft Skills (hover peel only) */}

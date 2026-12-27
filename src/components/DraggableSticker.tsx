@@ -22,12 +22,15 @@ interface DraggableStickerProps {
   behindZClass?: string;
   priority?: number;
   draggable?: boolean;
+  edgeBend?: number;
+  boundsPaddingY?: number;
 }
 
 interface StickerController {
   getPriority: () => number;
   isDragging: () => boolean;
-  canInteract: () => boolean;
+  canHover: () => boolean;
+  canDrag: () => boolean;
   hitTest: (clientX: number, clientY: number) => boolean;
   hoverMove: (clientX: number, clientY: number) => void;
   hoverLeave: () => void;
@@ -60,9 +63,18 @@ function registerSectionSticker(section: HTMLElement, controller: StickerControl
     const sortedControllers = () =>
       Array.from(controllers).sort((a, b) => b.getPriority() - a.getPriority());
 
-    const findHit = (clientX: number, clientY: number): StickerController | null => {
+    const findHoverHit = (clientX: number, clientY: number): StickerController | null => {
       for (const ctrl of sortedControllers()) {
-        if (ctrl.canInteract() && ctrl.hitTest(clientX, clientY)) {
+        if (ctrl.canHover() && ctrl.hitTest(clientX, clientY)) {
+          return ctrl;
+        }
+      }
+      return null;
+    };
+
+    const findDragHit = (clientX: number, clientY: number): StickerController | null => {
+      for (const ctrl of sortedControllers()) {
+        if (ctrl.canDrag() && ctrl.hitTest(clientX, clientY)) {
           return ctrl;
         }
       }
@@ -87,7 +99,7 @@ function registerSectionSticker(section: HTMLElement, controller: StickerControl
 
     const onSectionPointerMove = (event: PointerEvent) => {
       if (state.active) return;
-      const hit = findHit(event.clientX, event.clientY);
+      const hit = findHoverHit(event.clientX, event.clientY);
       for (const ctrl of controllers) {
         if (ctrl === hit) {
           ctrl.hoverMove(event.clientX, event.clientY);
@@ -113,7 +125,7 @@ function registerSectionSticker(section: HTMLElement, controller: StickerControl
         return;
       }
 
-      const hit = findHit(event.clientX, event.clientY);
+      const hit = findDragHit(event.clientX, event.clientY);
       if (!hit) return;
 
       event.preventDefault();
@@ -141,7 +153,7 @@ function registerSectionSticker(section: HTMLElement, controller: StickerControl
         return;
       }
       const touch = event.touches[0];
-      if (findHit(touch.clientX, touch.clientY)) {
+      if (findDragHit(touch.clientX, touch.clientY)) {
         // Prevent page scroll from hijacking touch drag even if sticker sits behind text/cards
         event.preventDefault();
       }
@@ -452,6 +464,8 @@ export function DraggableSticker({
   behindZClass = 'z-[5]',
   priority,
   draggable = true,
+  edgeBend = 1,
+  boundsPaddingY = 0,
 }: DraggableStickerProps) {
   const effectivePriority = priority ?? (behindContent ? 5 : 30);
   const aspect = imgWidth / Math.max(1, imgHeight);
@@ -601,10 +615,10 @@ export function DraggableSticker({
     return {
       minX: sectionRect.left + pad - visLeft,
       maxX: sectionRect.right - pad - visRight,
-      minY: sectionRect.top + pad - visTop,
-      maxY: sectionRect.bottom - pad - visBottom,
+      minY: sectionRect.top - boundsPaddingY + pad - visTop,
+      maxY: sectionRect.bottom + boundsPaddingY - pad - visBottom,
     };
-  }, [sectionRef]);
+  }, [boundsPaddingY, sectionRef]);
 
   const toStickerLocalUV = useCallback((clientX: number, clientY: number) => {
     const slot = slotRef.current;
@@ -1235,12 +1249,18 @@ export function DraggableSticker({
           resetHome();
         }
       },
-      { threshold: 0.06 }
+      {
+        threshold: 0.06,
+        rootMargin:
+          boundsPaddingY > 0
+            ? `${boundsPaddingY}px 0px ${boundsPaddingY}px 0px`
+            : '0px',
+      }
     );
 
     observer.observe(section);
     return () => observer.disconnect();
-  }, [draggable, sectionRef, resetHome]);
+  }, [boundsPaddingY, draggable, sectionRef, resetHome]);
 
   const startDragAt = useCallback(
     (clientX: number, clientY: number, pointerId: number) => {
@@ -1373,9 +1393,10 @@ export function DraggableSticker({
       setIsHovered(true);
 
       // Gentle hover tilt & crisp corner peel tracking nearest die-cut edge
-      p.targetTiltX = clamp((0.5 - v) * 0.24, -0.14, 0.14);
-      p.targetTiltY = clamp((u - 0.5) * 0.24, -0.14, 0.14);
-      p.targetLift = 0.08;
+      const bend = Math.max(0.5, edgeBend);
+      p.targetTiltX = clamp((0.5 - v) * 0.24 * bend, -0.2, 0.2);
+      p.targetTiltY = clamp((u - 0.5) * 0.24 * bend, -0.2, 0.2);
+      p.targetLift = 0.08 + Math.max(0, bend - 1) * 0.06;
       p.sheenX = lerp(p.sheenX, u, 0.35);
       p.sheenY = lerp(p.sheenY, v, 0.35);
       p.targetSheenStrength = 0.58;
@@ -1384,13 +1405,13 @@ export function DraggableSticker({
       if (distFromCenter > 0.05) {
         p.targetCurlDirX = lx / distFromCenter;
         p.targetCurlDirY = ly / distFromCenter;
-        p.targetCurlAmount = clamp((distFromCenter - 0.12) * 1.45, 0.1, 0.52);
-        p.targetCurlRadius = 0.115;
+        p.targetCurlAmount = clamp((distFromCenter - 0.12) * 1.45 * bend, 0.1 * bend, Math.min(0.76, 0.52 * bend));
+        p.targetCurlRadius = 0.115 * (1 + clamp(bend - 1, 0, 0.8) * 0.22);
       }
 
       ensureLoop();
     },
-    [ensureLoop, inSection, toStickerLocalUV]
+    [edgeBend, ensureLoop, inSection, toStickerLocalUV]
   );
 
   const hoverLeave = useCallback(() => {
@@ -1434,14 +1455,14 @@ export function DraggableSticker({
   };
 
   useEffect(() => {
-    if (!draggable) return;
     const section = sectionRef.current;
     if (!section) return;
 
     const controller: StickerController = {
       getPriority: () => handlersRef.current.effectivePriority,
       isDragging: () => physRef.current.mode === 'dragging',
-      canInteract: () => handlersRef.current.draggable && handlersRef.current.inSection,
+      canHover: () => handlersRef.current.inSection,
+      canDrag: () => handlersRef.current.draggable && handlersRef.current.inSection,
       hitTest: (clientX, clientY) => {
         const { u, v } = handlersRef.current.toStickerLocalUV(clientX, clientY);
         return handlersRef.current.isHitOnSticker(u, v);
@@ -1455,23 +1476,7 @@ export function DraggableSticker({
     };
 
     return registerSectionSticker(section, controller);
-  }, [draggable, sectionRef]);
-
-  // Local hover-only handlers for fixed non-draggable stickers (e.g. Statue, Halftone Laptop)
-  const handleLocalPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (draggable) return;
-    const { u, v } = toStickerLocalUV(event.clientX, event.clientY);
-    if (isHitOnSticker(u, v)) {
-      hoverAt(event.clientX, event.clientY);
-    } else {
-      hoverLeave();
-    }
-  };
-
-  const handleLocalPointerLeave = () => {
-    if (draggable) return;
-    hoverLeave();
-  };
+  }, [sectionRef]);
 
   const shadowFilter = isDragging
     ? 'drop-shadow(0 28px 32px rgba(0, 0, 0, 0.78)) drop-shadow(0 8px 18px rgba(247, 75, 0, 0.24))'
@@ -1497,10 +1502,12 @@ export function DraggableSticker({
         ref={stickerRef}
         role="img"
         aria-label={ariaLabel}
-        onPointerMove={draggable ? undefined : handleLocalPointerMove}
-        onPointerLeave={draggable ? undefined : handleLocalPointerLeave}
         className={`relative w-full h-full select-none will-change-transform ${zClass} ${
-          draggable ? 'pointer-events-none' : inSection ? 'pointer-events-auto' : 'pointer-events-none'
+          draggable && boundsPaddingY <= 0
+            ? 'pointer-events-none'
+            : inSection
+              ? 'pointer-events-auto'
+              : 'pointer-events-none'
         } ${draggable && isDragging ? 'cursor-grabbing' : draggable && isHovered ? 'cursor-grab' : ''}`}
       >
         {/* Padded WebGL surface renders flexible vinyl drape, corner peel curl & matte backing */}
