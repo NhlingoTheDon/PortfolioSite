@@ -17,6 +17,7 @@ interface ProjectItem {
   highlights: string[];
   src: string;
   alt: string;
+  zoomOut?: boolean;
 }
 
 const PROJECTS_BG_IMAGE = '/assets/aistudio/Abstract_Thermal_Gradient_Landscape_f4bc7685.png';
@@ -24,67 +25,70 @@ const PROJECTS_BG_IMAGE = '/assets/aistudio/Abstract_Thermal_Gradient_Landscape_
 const PROJECTS: ProjectItem[] = [
   {
     id: '01',
-    title: 'Portfolio Web Platform',
-    category: 'Frontend Development',
+    title: 'Lottery Game',
+    category: 'Windows Forms',
     year: '2026',
-    stack: 'HTML5 · CSS3 · TypeScript · React',
+    stack: 'C#',
     summary:
-      'A responsive dark-mode personal showcase website built with clean semantic HTML5, modern CSS layout systems, and smooth scroll choreography.',
+      'A desktop Windows Forms lottery game built in C# where players pick a lucky number from 1 to 20 and test their odds against randomly generated draws.',
     highlights: [
-      'Responsive grid and mobile-first typography scale',
-      'Accessible keyboard navigation and reduced-motion support',
-      'Custom visual transitions and interactive hover states',
+      'Clean Windows Forms UI with custom neon visual backdrop',
+      'Input validation for lucky numbers between 1 and 20',
+      'Instant random draw generation and win/loss feedback',
     ],
-    src: '/src/assets/images/project_html_website_1797750756392.jpg',
-    alt: 'Dark matte laptop displaying a minimalist black and orange HTML5 web portfolio homepage',
+    src: '/assets/aistudio/LotteryGame_Image_07ed30aa.png',
+    alt: 'Windows Forms Simple Lottery desktop app displaying a neon casino backdrop and lucky number input (1-20)',
   },
   {
     id: '02',
-    title: 'Weather Forecast Dashboard',
-    category: 'Python Application',
+    title: 'Student Capture System',
+    category: 'Windows Forms',
     year: '2026',
-    stack: 'Python · REST APIs · Data Visualization',
+    stack: 'C#/.NET 8',
     summary:
-      'A desktop-inspired weather tracking application written in Python that visualizes hourly forecasts, wind patterns, cloud cover, and rain probability.',
+      'A Windows Forms desktop app built with C# and .NET 8 that guides students step-by-step to capture their full name, 8-digit student number, and MAT621 and SDT621 marks, then calculates their average and grade.',
     highlights: [
-      'Real-time weather data parsing and caching layer',
-      'Seven-day temperature trend curves and hourly summaries',
-      'Clean dark dashboard designed for quick glanceability',
+      'Strict input validation for letters-only names and 8-digit student numbers',
+      'Automatic average calculation and grading (Distinction, Merit, Pass, Fail)',
+      'Appends each completed record as a structured line to StudentData.txt',
     ],
-    src: '/src/assets/images/project_python_weather_1797750758523.jpg',
-    alt: 'Frameless monitor showing a sleek dark-mode Python weather dashboard app',
+    src: '/assets/aistudio/Student_Capture_System_Showcase_dbb2450f.png',
+    alt: 'Windows Forms Student Capture System desktop app displaying an emerald window with Enter your Name input and Submit button',
+    zoomOut: true,
   },
   {
     id: '03',
-    title: 'TaskFlow Mobile App',
-    category: 'Mobile Engineering',
+    title: 'HopeIT Management System',
+    category: 'Windows Forms',
     year: '2026',
-    stack: 'Flutter · Dart · Supabase',
+    stack: 'C#',
     summary:
-      'A cross-platform task management app built with Flutter and Dart featuring priority queues, overdue tracking, and collaborative checklists.',
+      'A Windows Forms desktop management system for Hope IT built in C# featuring customer record administration, live data grid browsing, and search by name or city.',
     highlights: [
-      'Smooth native-feeling gestures and dark-theme UI system',
-      'Real-time task synchronization backed by Supabase',
-      'Structured daily views for Overdue, Due Today, and Upcoming work',
+      'Full CRUD workflows with Add, Edit, Update, Delete, and Clear actions',
+      'Instant search filtering across customer names and cities',
+      'Tabular DataGridView displaying customer IDs, names, and locations',
     ],
-    src: '/src/assets/images/project_flutter_mobile_1797750757454.jpg',
-    alt: 'Smartphone floating above a matte surface displaying the dark and orange TaskFlow Flutter app',
+    src: '/assets/aistudio/Neon_Customer_Management_Showcase_06c402f1.png',
+    alt: 'Windows Forms Hope IT Customer Management desktop app displaying customer fields, search bar, CRUD buttons, and data grid',
+    zoomOut: true,
   },
   {
     id: '04',
-    title: 'ASP.NET Core REST API',
-    category: 'Backend Architecture',
-    year: '2025',
-    stack: 'C# · .NET · ASP.NET · PostgreSQL',
+    title: 'Umoja Learner Management System',
+    category: 'Windows Forms',
+    year: '2026',
+    stack: 'C# · .NET 10.0',
     summary:
-      'A modular RESTful API service engineered with C# and ASP.NET Core featuring typed endpoint documentation, authentication, and layered data access.',
+      'A Windows Forms learner management desktop application built with C# and .NET 10.0 featuring a central dashboard for student registration, course enrolment, marks capture, and reporting.',
     highlights: [
-      'Clean service-repository architecture with Entity Framework',
-      'Interactive endpoint documentation and request validation',
-      'PostgreSQL persistence with containerized local setup',
+      'Modular ULMS dashboard linking Student Registration and Course Enrolment',
+      'Dedicated Marks Capture workflow and academic Reports module',
+      'Authenticated session controls with clean Logout handling',
     ],
-    src: '/src/assets/images/project_dotnet_api_1797750758262.jpg',
-    alt: 'Ultrawide monitor displaying a dark-mode .NET backend API documentation and architecture dashboard',
+    src: '/assets/aistudio/Umoja_Learning_Dashboard_on_Neon_Rings_0ec4c291.png',
+    alt: 'Windows Forms Umoja Learning Management System Dashboard showing Student Registration, Course Enrolment, Marks Capture, Reports, and Logout controls',
+    zoomOut: true,
   },
   {
     id: '05',
@@ -592,6 +596,30 @@ export function ProjectsSection() {
                     </span>
                     <span className="mt-1 text-[13px] text-white/60">{project.category}</span>
                   </div>
+                ) : project.zoomOut ? (
+                  <div className="relative w-full h-full bg-[#0a0a0c] overflow-hidden select-none pointer-events-none">
+                    <img
+                      src={project.src}
+                      alt=""
+                      aria-hidden="true"
+                      referrerPolicy="no-referrer"
+                      draggable={false}
+                      className="absolute inset-0 w-full h-full object-cover object-center blur-2xl scale-110 brightness-75 opacity-85"
+                    />
+                    <img
+                      src={project.src}
+                      alt={project.alt}
+                      referrerPolicy="no-referrer"
+                      draggable={false}
+                      onError={() =>
+                        setFailedImages((prev) => ({
+                          ...prev,
+                          [project.id]: true,
+                        }))
+                      }
+                      className="relative z-10 w-full h-full object-contain object-center scale-[1.14]"
+                    />
+                  </div>
                 ) : (
                   <img
                     src={project.src}
@@ -762,13 +790,31 @@ export function ProjectsSection() {
         >
           <div className="w-full max-w-[680px] rounded-2xl bg-[#0f1012] border border-white/15 overflow-hidden animate-slide-up">
             <div className="grid grid-cols-1 sm:grid-cols-2">
-              <div className="aspect-square bg-[#18191d] overflow-hidden">
-                <img
-                  src={selectedProject.src}
-                  alt={selectedProject.alt}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover object-center"
-                />
+              <div className="relative aspect-square bg-[#18191d] overflow-hidden">
+                {selectedProject.zoomOut ? (
+                  <>
+                    <img
+                      src={selectedProject.src}
+                      alt=""
+                      aria-hidden="true"
+                      referrerPolicy="no-referrer"
+                      className="absolute inset-0 w-full h-full object-cover object-center blur-2xl scale-110 brightness-75 opacity-85"
+                    />
+                    <img
+                      src={selectedProject.src}
+                      alt={selectedProject.alt}
+                      referrerPolicy="no-referrer"
+                      className="relative z-10 w-full h-full object-contain object-center scale-[1.14]"
+                    />
+                  </>
+                ) : (
+                  <img
+                    src={selectedProject.src}
+                    alt={selectedProject.alt}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-center"
+                  />
+                )}
               </div>
 
               <div className="p-6 sm:p-7 flex flex-col justify-between gap-6">
