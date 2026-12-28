@@ -66,6 +66,7 @@ export function SymbolWaveDivider() {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let rafId = 0;
     let isDisposed = false;
+    let isVisible = true;
 
     let pointerX = -9999;
     let pointerY = -9999;
@@ -74,6 +75,7 @@ export function SymbolWaveDivider() {
     // Smooth interpolated hover values per icon
     const mixes = new Float32Array(waveIcons.length);
     const scales = new Float32Array(waveIcons.length);
+    const hasFilter = new Uint8Array(waveIcons.length);
 
     let width = wrapper.clientWidth || 1440;
     let height = wrapper.clientHeight || 220;
@@ -144,25 +146,63 @@ export function SymbolWaveDivider() {
         el.style.transform = `translate3d(-50%, -50%, 0) translate3d(0, ${(waveY + driftY).toFixed(2)}px, 0) scale(${scale.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
         el.style.color = `rgb(${r}, ${g}, ${b})`;
         el.style.opacity = alpha.toFixed(3);
-        el.style.filter =
-          mix > 0.15
-            ? `drop-shadow(0 0 ${(14 * mix).toFixed(1)}px rgba(247, 75, 0, ${(mix * 0.7).toFixed(3)}))`
-            : 'none';
+        if (mix > 0.15) {
+          el.style.filter = `drop-shadow(0 0 ${(14 * mix).toFixed(1)}px rgba(247, 75, 0, ${(mix * 0.7).toFixed(3)}))`;
+          hasFilter[i] = 1;
+        } else if (hasFilter[i]) {
+          el.style.filter = 'none';
+          hasFilter[i] = 0;
+        }
       }
 
+      if (isVisible && !document.hidden) {
+        rafId = requestAnimationFrame(animate);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const startLoop = () => {
+      if (isDisposed || !isVisible || document.hidden || rafId !== 0) return;
       rafId = requestAnimationFrame(animate);
     };
 
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else {
+        startLoop();
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = Boolean(entries[0]?.isIntersecting);
+        if (isVisible) {
+          startLoop();
+        } else {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(wrapper);
+
     resize();
     window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     wrapper.addEventListener('pointermove', handlePointerMove, { passive: true });
     wrapper.addEventListener('pointerleave', handlePointerLeave, { passive: true });
-    rafId = requestAnimationFrame(animate);
+    startLoop();
 
     return () => {
       isDisposed = true;
       cancelAnimationFrame(rafId);
+      observer.disconnect();
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       wrapper.removeEventListener('pointermove', handlePointerMove);
       wrapper.removeEventListener('pointerleave', handlePointerLeave);
     };

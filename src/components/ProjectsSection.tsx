@@ -418,6 +418,8 @@ export function ProjectsSection() {
         src={PROJECTS_BG_IMAGE}
         alt=""
         aria-hidden="true"
+        loading="lazy"
+        decoding="async"
         referrerPolicy="no-referrer"
         draggable={false}
         className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center select-none z-0"
@@ -611,6 +613,8 @@ export function ProjectsSection() {
                       src={project.src}
                       alt=""
                       aria-hidden="true"
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       draggable={false}
                       className="absolute inset-0 w-full h-full object-cover object-center blur-2xl scale-110 brightness-75 opacity-85"
@@ -618,6 +622,8 @@ export function ProjectsSection() {
                     <img
                       src={project.src}
                       alt={project.alt}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       draggable={false}
                       onError={() =>
@@ -633,6 +639,8 @@ export function ProjectsSection() {
                   <img
                     src={project.src}
                     alt={project.alt}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     draggable={false}
                     onError={() =>

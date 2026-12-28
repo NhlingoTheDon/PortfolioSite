@@ -1,20 +1,41 @@
-import { useState } from 'react';
-import { ContactModal } from './components/ContactModal';
-import { MenuOverlay } from './components/MenuOverlay';
-import { AboutEducationSection } from './components/AboutEducationSection';
-import { ProjectsSection } from './components/ProjectsSection';
-import { SkillsSection } from './components/SkillsSection';
-import { CertificationsSection } from './components/CertificationsSection';
-import { ContactSection } from './components/ContactSection';
-import { FooterSection } from './components/FooterSection';
-import { WaterBlendDivider } from './components/WaterBlendDivider';
-import { FlowGradientDivider } from './components/FlowGradientDivider';
+import { Suspense, lazy, useState } from 'react';
 import { SymbolWaveDivider } from './components/SymbolWaveDivider';
 import { Navbar } from './components/Navbar';
 import { CustomScrollbar } from './components/CustomScrollbar';
 import { OrigamiFold } from './components/OrigamiFold';
 import { RoleRoller } from './components/RoleRoller';
 import { CustomCursor } from './components/CustomCursor';
+
+const AboutEducationSection = lazy(() =>
+  import('./components/AboutEducationSection').then((m) => ({ default: m.AboutEducationSection }))
+);
+const FlowGradientDivider = lazy(() =>
+  import('./components/FlowGradientDivider').then((m) => ({ default: m.FlowGradientDivider }))
+);
+const ProjectsSection = lazy(() =>
+  import('./components/ProjectsSection').then((m) => ({ default: m.ProjectsSection }))
+);
+const WaterBlendDivider = lazy(() =>
+  import('./components/WaterBlendDivider').then((m) => ({ default: m.WaterBlendDivider }))
+);
+const SkillsSection = lazy(() =>
+  import('./components/SkillsSection').then((m) => ({ default: m.SkillsSection }))
+);
+const CertificationsSection = lazy(() =>
+  import('./components/CertificationsSection').then((m) => ({ default: m.CertificationsSection }))
+);
+const ContactSection = lazy(() =>
+  import('./components/ContactSection').then((m) => ({ default: m.ContactSection }))
+);
+const FooterSection = lazy(() =>
+  import('./components/FooterSection').then((m) => ({ default: m.FooterSection }))
+);
+const MenuOverlay = lazy(() =>
+  import('./components/MenuOverlay').then((m) => ({ default: m.MenuOverlay }))
+);
+const ContactModal = lazy(() =>
+  import('./components/ContactModal').then((m) => ({ default: m.ContactModal }))
+);
 
 const HERO_BG_IMAGE = '/assets/aistudio/ascii-art__3___1__baab7fcd.gif';
 
@@ -37,6 +58,7 @@ export default function App() {
           src={HERO_BG_IMAGE}
           alt=""
           aria-hidden="true"
+          decoding="async"
           referrerPolicy="no-referrer"
           onLoad={() => setBgReady(true)}
           className={`w-full h-full object-cover object-center transition-opacity duration-300 ${
@@ -90,33 +112,43 @@ export default function App() {
 
       <SymbolWaveDivider />
 
-      <AboutEducationSection />
+      <Suspense fallback={null}>
+        <AboutEducationSection />
 
-      <FlowGradientDivider />
+        <FlowGradientDivider />
 
-      <ProjectsSection />
+        <ProjectsSection />
 
-      <WaterBlendDivider />
+        <WaterBlendDivider />
 
-      <SkillsSection />
+        <SkillsSection />
 
-      <CertificationsSection />
+        <CertificationsSection />
 
-      <ContactSection />
+        <ContactSection />
 
-      <FooterSection />
+        <FooterSection />
+      </Suspense>
 
-      <MenuOverlay
-        isOpen={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        onOpenContact={openContact}
-      />
+      {menuOpen && (
+        <Suspense fallback={null}>
+          <MenuOverlay
+            isOpen={menuOpen}
+            onClose={() => setMenuOpen(false)}
+            onOpenContact={openContact}
+          />
+        </Suspense>
+      )}
 
-      <ContactModal
-        isOpen={contactOpen}
-        initialTopic={contactTopic}
-        onClose={() => setContactOpen(false)}
-      />
+      {contactOpen && (
+        <Suspense fallback={null}>
+          <ContactModal
+            isOpen={contactOpen}
+            initialTopic={contactTopic}
+            onClose={() => setContactOpen(false)}
+          />
+        </Suspense>
+      )}
 
       <CustomScrollbar hidden={menuOpen || contactOpen} />
       <CustomCursor />

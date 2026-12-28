@@ -12,6 +12,7 @@ A dark-themed, single-page portfolio for Nhlanhla Shabangu, a software engineeri
 - **Contact modal:** “Start Your Project” form with name, email, service topic (Web Design, Development, Brand Identity, or Full Package), and details. It validates inputs and displays a local confirmation summary after submission.
 - **Animated section dividers:** Canvas-based water, flow-gradient, and symbol-wave transitions.
 - **Reduced-motion support:** Canvas animations back off when the operating system reports `prefers-reduced-motion`.
+- **Runtime performance optimizations:** Off-screen canvas and symbol-wave `requestAnimationFrame` loops pause when scrolled out of view or when the tab is hidden, below-the-fold sections and modals are code-split with `React.lazy` and `Suspense`, off-screen images use `loading="lazy"` and `decoding="async"`, and static cards avoid overlapping `backdrop-blur` layers.
 
 ## What the site does not do
 

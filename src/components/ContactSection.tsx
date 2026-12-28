@@ -201,6 +201,8 @@ export function ContactSection() {
           src={CONTACT_BG_IMAGE}
           alt=""
           aria-hidden="true"
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           draggable={false}
           className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center select-none z-0"

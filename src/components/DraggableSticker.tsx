@@ -1525,6 +1525,8 @@ export function DraggableSticker({
           <img
             src={src}
             alt={alt}
+            loading="lazy"
+            decoding="async"
             draggable={false}
             style={{ filter: shadowFilter }}
             className="block w-full h-full object-contain pointer-events-none select-none"
