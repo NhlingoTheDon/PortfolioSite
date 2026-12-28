@@ -76,6 +76,8 @@ export function CertificationsSection() {
           src={CERTIFICATIONS_BG_IMAGE}
           alt=""
           aria-hidden="true"
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           draggable={false}
           className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center select-none z-0"
@@ -139,7 +141,7 @@ export function CertificationsSection() {
         <div className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {CERTIFICATIONS.map((cert) => (
             <CardContainer key={`${cert.code}-${cert.title}`} containerClassName="h-full">
-              <CardBody className="group relative rounded-[14px] bg-black/72 backdrop-blur-md border border-white/22 p-7 sm:p-8 lg:p-9 flex flex-col transition-[border-color,background-color,box-shadow] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[#f74b00]/80 hover:bg-black/84 hover:shadow-[0_22px_50px_rgba(0,0,0,0.82),0_0_28px_rgba(247,75,0,0.2)]">
+              <CardBody className="group relative rounded-[14px] bg-black/86 border border-white/22 p-7 sm:p-8 lg:p-9 flex flex-col transition-[border-color,background-color,box-shadow] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[#f74b00]/80 hover:bg-black/92 hover:shadow-[0_22px_50px_rgba(0,0,0,0.82),0_0_28px_rgba(247,75,0,0.2)]">
                 <CardItem
                   translateZ={52}
                   className="text-[#fffdfd] transition-colors duration-200 group-hover:text-[#f74b00]"
@@ -176,7 +178,7 @@ export function CertificationsSection() {
 
           <CardContainer containerClassName="h-full">
             <CardBody
-              className="group relative min-h-[240px] sm:min-h-0 rounded-[14px] bg-black/72 backdrop-blur-md border border-white/22 p-7 sm:p-8 lg:p-9 flex flex-col items-center justify-center transition-[border-color,background-color,box-shadow] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[#f74b00]/80 hover:bg-black/84 hover:shadow-[0_22px_50px_rgba(0,0,0,0.82),0_0_28px_rgba(247,75,0,0.2)]"
+              className="group relative min-h-[240px] sm:min-h-0 rounded-[14px] bg-black/86 border border-white/22 p-7 sm:p-8 lg:p-9 flex flex-col items-center justify-center transition-[border-color,background-color,box-shadow] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[#f74b00]/80 hover:bg-black/92 hover:shadow-[0_22px_50px_rgba(0,0,0,0.82),0_0_28px_rgba(247,75,0,0.2)]"
             >
               <CircularText
                 text="In The Works*In The Works*"

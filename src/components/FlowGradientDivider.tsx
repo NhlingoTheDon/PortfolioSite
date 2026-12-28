@@ -371,8 +371,24 @@ export function FlowGradientDivider() {
         drawFrame(now * 0.001);
       }
 
-      if (!prefersReducedMotion || Math.abs(targetHover - hoverEnergy) > 0.005) {
+      if (isVisible && !document.hidden && (!prefersReducedMotion || Math.abs(targetHover - hoverEnergy) > 0.005)) {
         rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const startLoop = () => {
+      if (isDisposed || !isVisible || document.hidden || rafId !== 0) return;
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else {
+        startLoop();
       }
     };
 
@@ -412,6 +428,12 @@ export function FlowGradientDivider() {
     const observer = new IntersectionObserver(
       (entries) => {
         isVisible = Boolean(entries[0]?.isIntersecting);
+        if (isVisible) {
+          startLoop();
+        } else {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
       },
       { threshold: 0.01 }
     );
@@ -419,16 +441,18 @@ export function FlowGradientDivider() {
 
     resize();
     window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     wrapper.addEventListener('pointerenter', handlePointerEnter, { passive: true });
     wrapper.addEventListener('pointermove', handlePointerMove, { passive: true });
     wrapper.addEventListener('pointerleave', handlePointerLeave, { passive: true });
-    rafId = requestAnimationFrame(tick);
+    startLoop();
 
     return () => {
       isDisposed = true;
       cancelAnimationFrame(rafId);
       observer.disconnect();
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       wrapper.removeEventListener('pointerenter', handlePointerEnter);
       wrapper.removeEventListener('pointermove', handlePointerMove);
       wrapper.removeEventListener('pointerleave', handlePointerLeave);

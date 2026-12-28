@@ -144,6 +144,8 @@ export function SkillsSection() {
           src={SKILLS_BG_IMAGE}
           alt=""
           aria-hidden="true"
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           draggable={false}
           className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center select-none z-0"
@@ -299,6 +301,8 @@ export function SkillsSection() {
             src={SOFT_SKILLS_BG_IMAGE}
             alt=""
             aria-hidden="true"
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             draggable={false}
             className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center select-none z-0 opacity-100"
@@ -422,7 +426,7 @@ export function SkillsSection() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 lg:gap-9">
             {SOFT_SKILLS.map((skill, index) => (
               <CardContainer key={skill.label}>
-                <CardBody className="rounded-[16px] bg-[#070a0f]/78 backdrop-blur-xl border border-white/18 p-7 sm:p-9 lg:p-10 shadow-[0_18px_48px_rgba(0,0,0,0.5)] transition-[border-color,background-color,box-shadow] duration-250 hover:border-[#f74b00]/45 hover:bg-[#070a0f]/86 hover:shadow-[0_24px_60px_rgba(0,0,0,0.62),0_0_28px_rgba(247,75,0,0.16)]">
+                <CardBody className="rounded-[16px] bg-[#070a0f]/90 border border-white/18 p-7 sm:p-9 lg:p-10 shadow-[0_18px_48px_rgba(0,0,0,0.5)] transition-[border-color,background-color,box-shadow] duration-250 hover:border-[#f74b00]/45 hover:bg-[#070a0f]/95 hover:shadow-[0_24px_60px_rgba(0,0,0,0.62),0_0_28px_rgba(247,75,0,0.16)]">
                   <CardItem translateZ={48} className="flex items-baseline justify-between gap-4">
                     <span className="text-[19px] sm:text-[21px] font-semibold tracking-[-0.015em] text-[#fffdfd]">
                       {skill.label}

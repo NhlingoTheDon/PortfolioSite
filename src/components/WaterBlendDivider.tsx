@@ -345,7 +345,25 @@ export function WaterBlendDivider() {
         renderFrame(now);
       }
 
+      if (isVisible && !document.hidden) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const startLoop = () => {
+      if (isDisposed || !isVisible || document.hidden || rafId !== 0) return;
       rafId = requestAnimationFrame(tick);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else {
+        startLoop();
+      }
     };
 
     const handlePointerEnter = (event: PointerEvent) => {
@@ -389,6 +407,12 @@ export function WaterBlendDivider() {
     const observer = new IntersectionObserver(
       (entries) => {
         isVisible = Boolean(entries[0]?.isIntersecting);
+        if (isVisible) {
+          startLoop();
+        } else {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
       },
       { threshold: 0.01 }
     );
@@ -396,16 +420,18 @@ export function WaterBlendDivider() {
 
     resize();
     window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     wrapper.addEventListener('pointerenter', handlePointerEnter, { passive: true });
     wrapper.addEventListener('pointermove', handlePointerMove, { passive: true });
     wrapper.addEventListener('pointerleave', handlePointerLeave, { passive: true });
-    rafId = requestAnimationFrame(tick);
+    startLoop();
 
     return () => {
       isDisposed = true;
       cancelAnimationFrame(rafId);
       observer.disconnect();
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       wrapper.removeEventListener('pointerenter', handlePointerEnter);
       wrapper.removeEventListener('pointermove', handlePointerMove);
       wrapper.removeEventListener('pointerleave', handlePointerLeave);

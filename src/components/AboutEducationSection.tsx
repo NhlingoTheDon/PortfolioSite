@@ -47,6 +47,8 @@ export function AboutEducationSection() {
           ref={bgImgRef}
           src={ABOUT_BG_IMAGE}
           alt=""
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover object-center will-change-transform scale-[1.045] opacity-50"
         />
@@ -88,7 +90,7 @@ export function AboutEducationSection() {
             Shabangu
           </h2>
 
-          <p className="mt-8 sm:mt-10 max-w-[648px] rounded-[19px] bg-[#1f1f22]/82 backdrop-blur-md border border-white/15 px-[29px] py-6 shadow-[0_8px_32px_rgba(0,0,0,0.28)] text-[18px] sm:text-[19.2px] leading-[1.6] text-white/95 font-medium">
+          <p className="mt-8 sm:mt-10 max-w-[648px] rounded-[19px] bg-[#1f1f22]/92 border border-white/15 px-[29px] py-6 shadow-[0_8px_32px_rgba(0,0,0,0.28)] text-[18px] sm:text-[19.2px] leading-[1.6] text-white/95 font-medium">
             I&apos;m a junior software engineer who learns by building. From a
             tender anomaly detector for South African procurement to full-stack
             web apps, I use C#, .NET, Azure and Docker to turn complex problems
@@ -110,7 +112,7 @@ export function AboutEducationSection() {
           className="mt-[18px] h-[3.5px] w-28 bg-[#f74b00]"
         />
 
-        <p className="mt-6 sm:mt-7 max-w-[713px] rounded-[18px] bg-[#1f1f22]/82 backdrop-blur-md border border-white/15 px-[28px] py-[23px] shadow-[0_8px_32px_rgba(0,0,0,0.28)] text-[17.25px] sm:text-[18.4px] leading-[1.6] text-white/95 font-medium">
+        <p className="mt-6 sm:mt-7 max-w-[713px] rounded-[18px] bg-[#1f1f22]/92 border border-white/15 px-[28px] py-[23px] shadow-[0_8px_32px_rgba(0,0,0,0.28)] text-[17.25px] sm:text-[18.4px] leading-[1.6] text-white/95 font-medium">
           My academic journey and hands-on engineering projects have built a
           strong foundation in algorithms, software architecture, and
           user-centered development — continuously learning and refining my
@@ -121,7 +123,7 @@ export function AboutEducationSection() {
           {educationItems.map((item) => (
             <div
               key={item.title}
-              className="rounded-[14px] bg-[#1f1f22]/82 backdrop-blur-md border border-white/15 px-[23px] py-[18px] shadow-[0_8px_24px_rgba(0,0,0,0.22)]"
+              className="rounded-[14px] bg-[#1f1f22]/92 border border-white/15 px-[23px] py-[18px] shadow-[0_8px_24px_rgba(0,0,0,0.22)]"
             >
               <p className="text-[17.25px] sm:text-[17.8px] font-semibold text-white leading-snug">
                 {item.title}

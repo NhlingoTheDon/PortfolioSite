@@ -30,6 +30,7 @@ export function BitmapWaveCanvas({ containerRef, onCursorShift }: BitmapWaveCanv
     let dpr = 1;
     let rafId = 0;
     let isDisposed = false;
+    let isVisible = true;
 
     const ripples: RippleWave[] = [];
     let pointerX = -9999;
@@ -192,13 +193,46 @@ export function BitmapWaveCanvas({ containerRef, onCursorShift }: BitmapWaveCanv
         }
       }
 
-      if (!prefersReducedMotion) {
+      if (!prefersReducedMotion && isVisible && !document.hidden) {
         rafId = requestAnimationFrame(renderFrame);
+      } else {
+        rafId = 0;
       }
     };
 
+    const startLoop = () => {
+      if (isDisposed || prefersReducedMotion || !isVisible || document.hidden || rafId !== 0) {
+        return;
+      }
+      rafId = requestAnimationFrame(renderFrame);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else {
+        startLoop();
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = Boolean(entries[0]?.isIntersecting);
+        if (isVisible) {
+          startLoop();
+        } else {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(container);
+
     resize();
     window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     container.addEventListener('pointermove', handlePointerMove, { passive: true });
     container.addEventListener('pointerenter', handlePointerEnter, { passive: true });
     container.addEventListener('pointerleave', handlePointerLeave, { passive: true });
@@ -207,13 +241,15 @@ export function BitmapWaveCanvas({ containerRef, onCursorShift }: BitmapWaveCanv
     if (prefersReducedMotion) {
       renderFrame(performance.now());
     } else {
-      rafId = requestAnimationFrame(renderFrame);
+      startLoop();
     }
 
     return () => {
       isDisposed = true;
       cancelAnimationFrame(rafId);
+      observer.disconnect();
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       container.removeEventListener('pointermove', handlePointerMove);
       container.removeEventListener('pointerenter', handlePointerEnter);
       container.removeEventListener('pointerleave', handlePointerLeave);
