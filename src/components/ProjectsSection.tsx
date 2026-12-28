@@ -18,6 +18,7 @@ interface ProjectItem {
   src: string;
   alt: string;
   zoomOut?: boolean;
+  githubUrl?: string;
 }
 
 const PROJECTS_BG_IMAGE = '/assets/aistudio/Abstract_Thermal_Gradient_Landscape_f4bc7685.png';
@@ -30,15 +31,16 @@ const PROJECTS: ProjectItem[] = [
     year: '2026',
     stack: 'Java · CSS · PowerShell',
     summary:
-      'A desktop and web booking management system built with Java, CSS, and PowerShell featuring a guest dashboard for tracking stays, reviews, host switching, and booking totals.',
+      'A Java and JavaFX desktop application styled with FXML and CSS for managing Airbnb-style listings, bookings, reviews, and user chat messages, with bcrypt security and optional MySQL admin controls.',
     highlights: [
-      'My Bookings view listing past and upcoming stays with status badges',
-      'Live Booking Summary tracking total bookings, upcoming trips, and spend',
-      'Integrated navigation for Home, Bookings, Reviews, Chat, and Host mode',
+      'Manages users, property listings, bookings, reviews, and chat via text-file storage',
+      'Optional MySQL database integration powering admin sign-in and transaction tracking',
+      'JavaFX FXML/CSS interface enhanced with FontAwesomeFX icons and Windows batch launchers',
     ],
     src: '/assets/aistudio/3D_AirB_User_Dashboard_Showcase_4805f7c3.png',
     alt: 'AirB User Dashboard showing My Bookings list, sidebar navigation for Home, Bookings, Reviews, Chat, Host, and Booking Summary metrics',
     zoomOut: true,
+    githubUrl: 'https://github.com/NhlingoTheDon/AirBnbSystem',
   },
   {
     id: '02',
@@ -56,6 +58,7 @@ const PROJECTS: ProjectItem[] = [
     src: '/assets/aistudio/Student_Capture_System_Showcase_dbb2450f.png',
     alt: 'Windows Forms Student Capture System desktop app displaying an emerald window with Enter your Name input and Submit button',
     zoomOut: true,
+    githubUrl: 'https://github.com/NhlingoTheDon/StudentCaptureSystem',
   },
   {
     id: '03',
@@ -64,15 +67,16 @@ const PROJECTS: ProjectItem[] = [
     year: '2026',
     stack: 'C#',
     summary:
-      'A Windows Forms desktop management system for Hope IT built in C# featuring customer record administration, live data grid browsing, and search by name or city.',
+      'A C# Windows Forms (.NET 8) desktop application backed by Microsoft SQL Server for managing customers, products, transactional orders, and business reports with Excel export.',
     highlights: [
-      'Full CRUD workflows with Add, Edit, Update, Delete, and Clear actions',
-      'Instant search filtering across customer names and cities',
-      'Tabular DataGridView displaying customer IDs, names, and locations',
+      'Customer and product CRUD with search and parameterized SQL Server queries',
+      'Transactional order creation and deletion that updates product stock automatically',
+      'Customer Order, Sales Summary, and Low Stock reports exported to .xlsx via ClosedXML',
     ],
     src: '/assets/aistudio/Neon_Customer_Management_Showcase_06c402f1.png',
     alt: 'Windows Forms Hope IT Customer Management desktop app displaying customer fields, search bar, CRUD buttons, and data grid',
     zoomOut: true,
+    githubUrl: 'https://github.com/NhlingoTheDon/HopeIT_GUI_Application',
   },
   {
     id: '04',
@@ -81,15 +85,16 @@ const PROJECTS: ProjectItem[] = [
     year: '2026',
     stack: 'C# · .NET 10.0',
     summary:
-      'A Windows Forms learner management desktop application built with C# and .NET 10.0 featuring a central dashboard for student registration, course enrolment, marks capture, and reporting.',
+      'A C# Windows Forms (.NET 10.0) desktop client for the Umoja Learning Management System featuring secure login authentication, central dashboard navigation, student registration, system reporting, and safe logout.',
     highlights: [
-      'Modular ULMS dashboard linking Student Registration and Course Enrolment',
-      'Dedicated Marks Capture workflow and academic Reports module',
-      'Authenticated session controls with clean Logout handling',
+      'Login module with username/password validation and error handling',
+      'Student Registration form with input validation and confirmation prompts',
+      'Central Dashboard linking Reports data summaries and safe Logout flow',
     ],
     src: '/assets/aistudio/Umoja_Learning_Dashboard_on_Neon_Rings_0ec4c291.png',
     alt: 'Windows Forms Umoja Learning Management System Dashboard showing Student Registration, Course Enrolment, Marks Capture, Reports, and Logout controls',
     zoomOut: true,
+    githubUrl: 'https://github.com/NhlingoTheDon/UmojaLearnerManagementSystem',
   },
   {
     id: '05',
@@ -107,6 +112,7 @@ const PROJECTS: ProjectItem[] = [
     src: '/assets/aistudio/Floating_Mzansi_Tech_Contractor_Dashboard_37e1fb82.png',
     alt: 'Windows Forms Mzansi Tech Contractors payroll calculator showing hours worked, dependents, PAYE, UIF, membership fee, total deductions, and net pay',
     zoomOut: true,
+    githubUrl: 'https://github.com/NhlingoTheDon/MzansiTechPayrollSystem',
   },
   {
     id: '06',
@@ -123,6 +129,7 @@ const PROJECTS: ProjectItem[] = [
     ],
     src: '/assets/aistudio/LotteryGame_Image_07ed30aa.png',
     alt: 'Windows Forms Simple Lottery desktop app displaying a neon casino backdrop and lucky number input (1-20)',
+    githubUrl: 'https://github.com/NhlingoTheDon/LotteryGame',
   },
 ];
 
@@ -792,30 +799,54 @@ export function ProjectsSection() {
         >
           <div className="w-full max-w-[680px] rounded-2xl bg-[#0f1012] border border-white/15 overflow-hidden animate-slide-up">
             <div className="grid grid-cols-1 sm:grid-cols-2">
-              <div className="relative aspect-square bg-[#18191d] overflow-hidden">
-                {selectedProject.zoomOut ? (
-                  <>
-                    <img
-                      src={selectedProject.src}
-                      alt=""
-                      aria-hidden="true"
-                      referrerPolicy="no-referrer"
-                      className="absolute inset-0 w-full h-full object-cover object-center blur-2xl scale-110 brightness-75 opacity-85"
-                    />
+              <div className="flex flex-col bg-[#0f1012]">
+                <div className="relative aspect-square bg-[#18191d] overflow-hidden shrink-0">
+                  {selectedProject.zoomOut ? (
+                    <>
+                      <img
+                        src={selectedProject.src}
+                        alt=""
+                        aria-hidden="true"
+                        referrerPolicy="no-referrer"
+                        className="absolute inset-0 w-full h-full object-cover object-center blur-2xl scale-110 brightness-75 opacity-85"
+                      />
+                      <img
+                        src={selectedProject.src}
+                        alt={selectedProject.alt}
+                        referrerPolicy="no-referrer"
+                        className="relative z-10 w-full h-full object-contain object-center scale-[1.14]"
+                      />
+                    </>
+                  ) : (
                     <img
                       src={selectedProject.src}
                       alt={selectedProject.alt}
                       referrerPolicy="no-referrer"
-                      className="relative z-10 w-full h-full object-contain object-center scale-[1.14]"
+                      className="w-full h-full object-cover object-center"
                     />
-                  </>
-                ) : (
-                  <img
-                    src={selectedProject.src}
-                    alt={selectedProject.alt}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-center"
-                  />
+                  )}
+                </div>
+
+                {selectedProject.githubUrl && (
+                  <div className="flex-1 p-6 sm:px-7 sm:pb-7 sm:pt-5 flex items-end">
+                    <a
+                      href={selectedProject.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full h-[44px] rounded-full border border-white/20 bg-white/[0.06] hover:bg-[#f74b00] hover:border-[#f74b00] text-white text-[14px] font-semibold inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f74b00]"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="w-[17px] h-[17px] shrink-0"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z" />
+                      </svg>
+                      <span>View on GitHub</span>
+                      <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                    </a>
+                  </div>
                 )}
               </div>
 
