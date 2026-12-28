@@ -1,10 +1,36 @@
-import { FormEvent, useRef, useState } from 'react';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Check, Download } from 'lucide-react';
 import { DraggableSticker } from './DraggableSticker';
+import IsometricButton from './IsometricButton';
 
 const CONTACT_BG_IMAGE = '/assets/aistudio/Monochrome_Halftone_Light_Gradient_031c854f.png';
 const HAND_PHONE_STICKER_SRC =
   '/assets/aistudio/Monochrome_Hand_Holding_Smartphone_Sticker_adcf03e7.png';
+const CV_PDF_URL = '/assets/aistudio/LATEST_CV__IT__17079274.pdf';
+const CV_DOWNLOAD_FILENAME = 'Nhlanhla_Shabangu_CV.pdf';
+
+async function fetchVerifiedPdfBlobUrl(): Promise<string> {
+  const response = await fetch(CV_PDF_URL, {
+    credentials: 'same-origin',
+    cache: 'no-store',
+  });
+  if (!response.ok) {
+    throw new Error(`Failed to fetch CV (${response.status})`);
+  }
+  const buffer = await response.arrayBuffer();
+  const header = new Uint8Array(buffer, 0, Math.min(4, buffer.byteLength));
+  const isPdf =
+    header.length === 4 &&
+    header[0] === 0x25 && // %
+    header[1] === 0x50 && // P
+    header[2] === 0x44 && // D
+    header[3] === 0x46; // F
+  if (!isPdf) {
+    throw new Error('Downloaded file did not contain valid PDF data.');
+  }
+  const pdfBlob = new Blob([buffer], { type: 'application/pdf' });
+  return URL.createObjectURL(pdfBlob);
+}
 
 interface ContactFormState {
   firstName: string;
@@ -27,11 +53,63 @@ export function ContactSection() {
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState<ContactFormState | null>(null);
   const [isCardHovered, setIsCardHovered] = useState(false);
+  const [cvBlobUrl, setCvBlobUrl] = useState<string | null>(null);
+  const [cvError, setCvError] = useState('');
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
   const glowRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    let createdUrl: string | null = null;
+
+    fetchVerifiedPdfBlobUrl()
+      .then((url) => {
+        if (!active) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+        createdUrl = url;
+        setCvBlobUrl(url);
+        setCvError('');
+      })
+      .catch(() => {
+        // Fallback will retry on click if preload failed
+      });
+
+    return () => {
+      active = false;
+      if (createdUrl) {
+        URL.revokeObjectURL(createdUrl);
+      }
+    };
+  }, []);
+
+  const handleCvDownloadClick = async (
+    event: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
+  ) => {
+    setCvError('');
+    if (cvBlobUrl) {
+      return;
+    }
+
+    event.preventDefault();
+    try {
+      const url = await fetchVerifiedPdfBlobUrl();
+      setCvBlobUrl(url);
+      const tempLink = document.createElement('a');
+      tempLink.href = url;
+      tempLink.download = CV_DOWNLOAD_FILENAME;
+      tempLink.style.display = 'none';
+      document.body.appendChild(tempLink);
+      tempLink.click();
+      document.body.removeChild(tempLink);
+    } catch {
+      setCvError('Unable to download CV right now. Please try again.');
+    }
+  };
 
   const handleCardPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const card = cardRef.current;
@@ -180,6 +258,48 @@ export function ContactSection() {
             collaborations. Tell me about the role or project, and I&apos;ll get
             back to you as soon as I can
           </p>
+          <div className="mt-12 mb-4 max-w-[440px] flex flex-col items-center">
+            <IsometricButton
+              label="Download CV"
+              link={cvBlobUrl ?? CV_PDF_URL}
+              download={CV_DOWNLOAD_FILENAME}
+              onClick={handleCvDownloadClick}
+              newTab={false}
+              addIcon
+              icon={{
+                side: 'right',
+                node: <Download className="w-[16px] h-[16px]" strokeWidth={2.2} aria-hidden="true" />,
+                color: '#89CFF0',
+                hoverColor: '#FFFFFF',
+              }}
+              padding="18px 34px"
+              rounded={45}
+              gap={10}
+              font={{
+                fontSize: '13px',
+                fontWeight: 700,
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+              }}
+              colors={{
+                fill: '#0E1822',
+                textColor: '#89CFF0',
+                hoverTextColor: '#FFFFFF',
+              }}
+              prism={{
+                color: '#89CFF0',
+                float: 8,
+                hoverFloat: 7,
+                thickness: 15,
+                intensity: 100,
+              }}
+            />
+            {cvError && (
+              <p className="mt-3 text-[13px] text-[#ff7d3a] text-center" role="alert">
+                {cvError}
+              </p>
+            )}
+          </div>
         </div>
 
         {/* Right column: Bordered dark glass contact form card with chromatic liquid-metal hover effect */}
