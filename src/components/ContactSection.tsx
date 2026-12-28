@@ -1,7 +1,10 @@
 import { FormEvent, useRef, useState } from 'react';
 import { ArrowUpRight, Check } from 'lucide-react';
+import { DraggableSticker } from './DraggableSticker';
 
 const CONTACT_BG_IMAGE = '/assets/aistudio/Monochrome_Halftone_Light_Gradient_031c854f.png';
+const HAND_PHONE_STICKER_SRC =
+  '/assets/aistudio/Monochrome_Hand_Holding_Smartphone_Sticker_adcf03e7.png';
 
 interface ContactFormState {
   firstName: string;
@@ -25,6 +28,7 @@ export function ContactSection() {
   const [submitted, setSubmitted] = useState<ContactFormState | null>(null);
   const [isCardHovered, setIsCardHovered] = useState(false);
 
+  const sectionRef = useRef<HTMLElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
   const glowRef = useRef<HTMLDivElement | null>(null);
@@ -109,44 +113,62 @@ export function ContactSection() {
   return (
     <section
       id="contact"
+      ref={sectionRef}
       aria-labelledby="contact-heading"
-      className="relative z-10 w-full overflow-hidden bg-black px-6 sm:px-12 lg:px-16 xl:px-[76px] py-24 sm:py-28 lg:py-36"
+      className="relative z-10 w-full bg-black px-6 sm:px-12 lg:px-16 xl:px-[76px] py-24 sm:py-28 lg:py-36"
     >
-      {/* Full-bleed monochrome halftone light gradient background */}
-      <img
-        src={CONTACT_BG_IMAGE}
-        alt=""
-        aria-hidden="true"
-        referrerPolicy="no-referrer"
-        draggable={false}
-        className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center select-none z-0"
-      />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
+        {/* Full-bleed monochrome halftone light gradient background */}
+        <img
+          src={CONTACT_BG_IMAGE}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center select-none z-0"
+        />
 
-      {/* Seamless top transition from the Skills section fade */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black via-black/85 to-transparent z-0"
-      />
+        {/* Seamless top transition from the Certifications section fade */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black via-black/85 to-transparent z-0"
+        />
 
-      {/* Subtle scrim keeping the halftone texture vivid while preventing harsh glare */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-black/20 z-0"
-      />
+        {/* Subtle scrim keeping the halftone texture vivid while preventing harsh glare */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-black/20 z-0"
+        />
 
-      {/* Seamless bottom gradient dissolving the halftone texture smoothly into the pure black footer */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-44 sm:h-52 z-0"
-        style={{
-          background:
-            'linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.22) 28%, rgba(0, 0, 0, 0.58) 58%, rgba(0, 0, 0, 0.9) 84%, #000000 100%)',
-        }}
-      />
+        {/* Seamless bottom gradient dissolving the halftone texture smoothly into the pure black footer */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-44 sm:h-52 z-0"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.22) 28%, rgba(0, 0, 0, 0.58) 58%, rgba(0, 0, 0, 0.9) 84%, #000000 100%)',
+          }}
+        />
+      </div>
 
       <div className="relative z-10 w-full max-w-[1320px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
-        {/* Left column: Hero-matched display heading & subtext */}
-        <div className="lg:col-span-5 lg:pt-20">
+        {/* Left column: Smartphone sticker above Hero-matched display heading & subtext */}
+        <div className="lg:col-span-5 lg:pt-0">
+          <div className="mb-5 sm:mb-6 lg:-mt-14 flex justify-start">
+            <DraggableSticker
+              sectionRef={sectionRef}
+              src={HAND_PHONE_STICKER_SRC}
+              alt="Monochrome halftone hand holding a smartphone sticker"
+              ariaLabel="Decorative monochrome hand holding a smartphone sticker with extra-bendy hover peel effect"
+              imgWidth={1133}
+              imgHeight={1388}
+              restRotation={0}
+              draggable={false}
+              edgeBend={1.65}
+              className="w-[140px] sm:w-[162px] lg:w-[180px] xl:w-[196px]"
+            />
+          </div>
+
           <h2
             id="contact-heading"
             className="text-[clamp(2.875rem,5.125vw,4.5rem)] font-medium leading-[1.13] tracking-[-0.02em] text-[#f74b00]"
